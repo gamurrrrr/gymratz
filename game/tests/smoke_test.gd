@@ -403,6 +403,8 @@ func _test_looks(state: Node, gym: Node2D) -> void:
 	state.friendship = {"chad": 25}
 	state.wear(by_id["red_tank"])
 	_check(state.look[2] == "red_tank" and gym.player._rig._parts["body"].texture.resource_path.contains("red_tank"), "Chad's best friend can wear his tank top")
+	state.wear(by_id["plus"])
+	_check(gym.player._rig._parts["body"].scale.x > gym.player._rig._parts["head"].scale.x, "a bigger body build looks bigger")
 	state.coins = 1500
 	state.buy_look(by_id["red_cap"])
 	state.buy_look(by_id["red_cap"])
@@ -410,7 +412,7 @@ func _test_looks(state: Node, gym: Node2D) -> void:
 	var saved: Dictionary = JSON.parse_string(JSON.stringify(state.to_save()))
 	state.reset()
 	state.from_save(saved)
-	_check(state.look == ["caramel", "red_cap", "red_tank"], "your look is saved")
+	_check(state.look == ["caramel", "red_cap", "red_tank", "plus"], "your look is saved")
 
 
 func _test_shake_and_gainer(state: Node) -> void:
@@ -473,6 +475,15 @@ func _test_party_and_cookies(state: Node, gym: Node2D) -> void:
 	nana.quirk.finished_using(gym.find_station("desk"))
 	_check(gym.chores.back().data.id == "cookies", "Nana Dot brings cookies")
 	gym.chores.back().remove()
+	var friend: Node2D = gym.let_in(state.walk_in)
+	friend._patience = 0.2
+	state.happiness = 50.0
+	gym._kind_words_in = 0.0
+	gym._say_kind_words(0.1)
+	_check(friend._patience == 1.0 and state.happiness > 50.0, "regulars cheer up the people near them")
+	friend.station.leave(friend)
+	gym.members.erase(friend)
+	friend.queue_free()
 	nana.station.leave(nana)
 	gym.members.erase(nana)
 	nana.queue_free()

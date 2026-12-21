@@ -36,7 +36,7 @@ func _change_clothes(size: float) -> void:
 	dress(GameState.look, size)
 
 
-## Puts on a skin tone, hairstyle and outfit (in that order, see LookData.Kind).
+## Puts on a skin tone, hairstyle, outfit and body build (in that order, see LookData.Kind).
 func dress(look: Array[String], size: float) -> void:
 	if _wardrobe.is_empty():
 		_wardrobe = JSON.parse_string(FileAccess.get_file_as_string(WARDROBE + "layout.json"))
@@ -50,6 +50,13 @@ func dress(look: Array[String], size: float) -> void:
 		if _wardrobe.has(files[part]):  # not every hairstyle has a back, for example
 			parts.append({"name": part, "picture": WARDROBE + files[part] + ".png", "pivot": _wardrobe[files[part]].pivot, "origin": _wardrobe[files[part]].origin})
 	_build(parts, size)
+	# The body build stretches the pictures sideways, and moves the arms and legs along.
+	var build := GameState.find_look(look[3])
+	var widths := {"body": build.trunk, "extras": build.trunk, "arm_l": build.arms, "arm_r": build.arms, "leg_l": build.legs, "leg_r": build.legs}
+	for part: String in widths:
+		if _parts.has(part):
+			_parts[part].scale.x = ART_SCALE * widths[part]
+			_home[part].x *= build.trunk
 
 
 # Parts are listed from back to front.

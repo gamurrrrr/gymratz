@@ -16,3 +16,4 @@ pay_bonus = 1.25
 quirk = ExtResource("2")
 bio = "Loud, proud, and everyone's biggest fan."
 habit = "Leaves a mountain of plates on the bench."
+kind_words = PackedStringArray("Light weight, bro!", "You got this!", "One more! Easy!")

@@ -77,6 +77,10 @@ extends Resource
 @export var pr_day_coins := 60
 @export var pr_day_happiness := 8.0
 
+## Regulars say something nice to someone near them, about this often.
+@export var seconds_between_kind_words := 14.0
+@export var kind_words_happiness := 1.5
+
 @export_group("Every day")
 @export var tasks_from_level := 3
 @export var tasks_per_day := 3
