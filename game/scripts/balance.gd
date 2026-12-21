@@ -68,6 +68,19 @@ extends Resource
 @export var milo_growth := PackedInt32Array([10, 30])
 @export var milo_unhelped_unhappiness := 4.0
 
+@export_group("Kai and Nana Dot")
+@export_range(0.0, 1.0) var selfie_chance := 0.6
+@export var selfie_seconds := 90.0
+@export_range(0.0, 1.0) var smudge_chance := 0.4
+## His selfie brings a crowd if the gym is at least this clean...
+@export var viral_from_clean := 70.0
+## ...and scares people away for a while if it's dirtier than this.
+@export var bad_post_below_clean := 40.0
+@export var bad_post_seconds := 60.0
+## How long Nana stares before the other person runs away.
+@export var stare_seconds := 25.0
+@export_range(0.0, 1.0) var gem_tip_chance := 0.25
+
 @export_group("Friendship")
 ## How many times you help a regular to get 2, 3 and 4 hearts, and the gems for each.
 @export var hearts_need := PackedInt32Array([3, 10, 25])

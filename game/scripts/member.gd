@@ -62,10 +62,13 @@ func go_to(target: Vector2) -> void:
 		return
 	_path = paths.find(position, target)
 	_doing = Doing.WALKING
+	_rig.hold("")
 	_rig.pose = CharacterRig.Pose.WALK
 
 
 func go_home() -> void:
+	if quirk and not going_home:
+		quirk.leaving()
 	going_home = true
 	if station:
 		station.leave(self)
@@ -91,6 +94,14 @@ func start_over() -> void:
 func cheer_up() -> void:
 	_patience = 1.0
 	PopText.show_at(view, Vector2(0, -106), "Finally!", Palette.LIME, 14, 0.4)
+
+
+func cheer_up_quietly() -> void:
+	_patience = 1.0
+
+
+func is_waiting() -> bool:
+	return _doing == Doing.WAITING
 
 
 ## Called when new equipment appears, in case it landed in the way.
