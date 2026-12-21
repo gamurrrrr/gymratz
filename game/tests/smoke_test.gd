@@ -58,6 +58,7 @@ func _run() -> void:
 	_check(state.coins >= 60 and state.task_progress == 0, "finishing the task pays the reward")
 
 	await _test_members(state, gym)
+	await _test_chores(state, gym)
 	_test_upgrades(state, gym)
 	_close_party_box()
 	await _test_boosts(state)
@@ -127,6 +128,43 @@ func _test_members(state: Node, gym: Node2D) -> void:
 	await _frames(60 * 40)
 	Engine.time_scale = 1.0
 	_check(gym.members.is_empty(), "everybody goes home in the end")
+
+
+func _test_chores(state: Node, gym: Node2D) -> void:
+	state.balance.most_chores = 4
+	state.gym_level = 6
+	gym.player.position = Vector2(225, 700)
+	var bench: RefCounted = gym.find_station("bench")
+	var sweat: Node2D = gym.add_chore("sweat", bench.item.spots[0], bench)
+	_check(not bench.has_free_spot(), "nobody can use a sweaty bench")
+	_check(gym.add_chore("plates", bench.item.spots[0], bench) == null, "one job per machine at a time")
+	await _frames(120)
+	_check(state.cleanliness < 99.0, "mess makes the gym less clean")
+	gym.player.position = sweat.position
+	await _frames(120)
+	_check(gym.chores.is_empty() and bench.has_free_spot(), "standing next to it cleans the bench")
+
+	var milo_data: Resource = state.regulars.filter(func(person: Resource) -> bool: return person.id == "milo")[0]
+	var milo: Node2D = gym.let_in(milo_data)
+	milo.station.leave(milo)
+	bench.join(milo)
+	gym.player.position = Vector2(225, 700)
+	state.balance.milo_help_chance[0] = 1.0
+	milo.position = bench.item.spots[0]
+	await _frames(5)
+	_check(gym.chores.size() == 1 and gym.chores[0].data.id == "help", "Milo asks for help")
+	gym.player.position = milo.position
+	await _frames(150)
+	_check(gym.chores.is_empty() and state.helps_for("milo") == 1, "helping Milo makes you better friends")
+	milo.queue_free()
+	bench.leave(milo)
+	gym.members.clear()
+	state.balance.sweat_chance = 0.0  # keep the rest of the test predictable
+	state.balance.break_chance.fill(0.0)
+	state.balance.most_chores = 0
+	state.gym_level = 1
+	state.gym_xp = 0
+	state.scoops = {}
 
 
 func _test_upgrades(state: Node, gym: Node2D) -> void:

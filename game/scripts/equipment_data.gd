@@ -10,6 +10,8 @@ enum Kind { WORKOUT, CHECK_IN, DRINK, DECOR }
 @export var level_names := PackedStringArray()
 ## The gym level that unlocks it. Locked items show as a dashed "coming soon" box.
 @export var unlock_level := 1
+## Needs fixing before anyone can use it for the first time.
+@export var starts_broken := false
 ## Coins from one use, before any bonuses.
 @export var pay := PackedInt32Array()
 ## How long one use takes.

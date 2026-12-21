@@ -18,6 +18,7 @@ var gym_upgrades: Array[UpgradeData] = []
 var regulars: Array[MemberData] = []
 var walk_in: MemberData
 var supplements: Array[SupplementData] = []
+var chores := {}  # chore id -> its ChoreData
 
 var coins := 0
 var gems := 0
@@ -25,6 +26,8 @@ var gym_level := 1
 var gym_xp := 0
 var task_progress := 0
 var happiness := balance.starting_happiness
+var cleanliness := 100.0
+var friendship := {}  # regular id -> how many times you helped them
 var coins_on_floor := 0  # money you haven't picked up yet
 var owned := {}  # upgrade id -> level, only for things you have upgraded
 var scoops := {}  # supplement id -> how many you have
@@ -35,6 +38,8 @@ func _init() -> void:
 	equipment.assign(_load_folder("equipment/"))
 	gym_upgrades.assign(_load_folder("gym_upgrades/"))
 	supplements.assign(_load_folder("supplements/"))
+	for chore: ChoreData in _load_folder("chores/"):
+		chores[chore.id] = chore
 	for person: MemberData in _load_folder("members/"):
 		if person.is_regular:
 			regulars.append(person)
@@ -81,6 +86,16 @@ func pay_for(item: EquipmentData, member_bonus := 1.0) -> int:
 	elif happiness < balance.unhappy_below:
 		amount *= balance.unhappy_pay
 	return maxi(1, roundi(amount))
+
+
+## You helped a regular out. It counts towards your friendship.
+func befriend(person: MemberData) -> void:
+	friendship[person.id] = helps_for(person.id) + 1
+	changed.emit()
+
+
+func helps_for(id: String) -> int:
+	return friendship.get(id, 0)
 
 
 # ---------- Upgrades ----------
@@ -255,6 +270,7 @@ func to_save() -> Dictionary:
 		"gym_xp": gym_xp,
 		"task_progress": task_progress,
 		"happiness": happiness,
+		"friendship": friendship.duplicate(),
 		"owned": owned.duplicate(),
 		"scoops": scoops.duplicate(),
 		"boosts": boosts.duplicate(),
@@ -271,6 +287,10 @@ func from_save(data: Dictionary) -> void:
 	gym_xp = clampi(int(_number(data, "gym_xp")), 0, maxi(0, xp_needed() - 1))
 	task_progress = clampi(int(_number(data, "task_progress")), 0, balance.task_dumbbells - 1)
 	happiness = clampf(_number(data, "happiness", balance.starting_happiness), 0.0, 100.0)
+	var saved_friends := _section(data, "friendship")
+	for person in regulars:
+		if saved_friends.has(person.id):
+			friendship[person.id] = maxi(0, int(_number(saved_friends, person.id)))
 	var saved_levels := _section(data, "owned")
 	for item in all_upgrades():
 		if saved_levels.has(item.id):
@@ -297,6 +317,8 @@ func _clear() -> void:
 	gym_xp = 0
 	task_progress = 0
 	happiness = balance.starting_happiness
+	cleanliness = 100.0
+	friendship = {}
 	coins_on_floor = 0
 	owned = {}
 	scoops = {}

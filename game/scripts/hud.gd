@@ -15,8 +15,9 @@ var _gems := Ui.label("", 18, Color.WHITE)
 var _level := Ui.label("", 13, Color.WHITE, true)
 var _level_name := Ui.label("", 11, Color.WHITE, true)
 var _xp_bar := Ui.bar(Palette.LIME)
-var _happiness := Ui.label("", 14)
-var _members := Ui.label("", 14)
+var _happiness := Ui.label("", 13)
+var _cleanliness := Ui.label("", 13)
+var _members := Ui.label("", 13)
 var _task_count := Ui.label("", 13)
 var _task_bar := Ui.bar(Palette.YELLOW)
 var _bottom := Control.new()  # moves so it hugs the bottom of tall screens
@@ -44,12 +45,12 @@ func _ready() -> void:
 	_put(Ui.icon("gem", 36), Vector2(350, 7))
 	_put(_gems, Vector2(390, 13))
 
-	_pill(Rect2(8, 74, 96, 28), Palette.CREAM)
-	_put(Ui.icon("heart", 28), Vector2(12, 73))
-	_put(_happiness, Vector2(44, 77))
-	_pill(Rect2(112, 74, 100, 28), Palette.CREAM)
-	_put(Ui.icon("person", 28), Vector2(116, 73))
-	_put(_members, Vector2(148, 77))
+	var stats := {"heart": _happiness, "sparkle": _cleanliness, "person": _members}
+	for i in 3:
+		var left := 8 + i * 71
+		_pill(Rect2(left, 74, 67, 28), Palette.CREAM)
+		_put(Ui.icon(stats.keys()[i], 24), Vector2(left + 3, 75))
+		_put(stats.values()[i], Vector2(left + 28, 78))
 
 	_pill(Rect2(222, 60, 218, 42), Color.WHITE)
 	_put(Ui.icon("dumbbell", 42), Vector2(228, 58))
@@ -73,6 +74,7 @@ func set_height(height: float) -> void:
 # These change all the time, so they are read every frame instead of on a signal.
 func _process(_delta: float) -> void:
 	_happiness.text = "%d%%" % roundi(GameState.happiness)
+	_cleanliness.text = "%d%%" % roundi(GameState.cleanliness)
 	_members.text = "%d/%d" % [gym.members_inside(), GameState.capacity()]
 	for i in GameState.supplements.size():
 		var left := GameState.seconds_left(GameState.supplements[i])

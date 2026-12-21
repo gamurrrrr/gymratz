@@ -22,8 +22,7 @@ extends Resource
 
 @export_group("Happiness (0 to 100)")
 @export var starting_happiness := 75.0
-## Points lost for each dumbbell on the floor, and each person waiting in a queue.
-@export var dumbbell_unhappiness := 5.0
+## Points lost for each person waiting in a queue.
 @export var queue_unhappiness := 3.0
 ## Points lost straight away when someone gives up waiting and walks out.
 @export var walk_out_unhappiness := 4.0
@@ -43,6 +42,31 @@ extends Resource
 @export var task_dumbbells := 3
 @export var task_reward := 50
 @export var task_xp := 2
+
+@export_group("Cleaning and repairs")
+## The most jobs waiting at once, so it stays fun and not stressful.
+@export var most_chores := 4
+## The chance of each after one workout. Machines break less the better they are.
+@export_range(0.0, 1.0) var sweat_chance := 0.08
+@export var break_chance := PackedFloat32Array([0.06, 0.04, 0.02, 0.01])
+@export_range(0.0, 1.0) var chalk_chance := 0.2
+## The chance that someone drops a banana peel on their way out.
+@export_range(0.0, 1.0) var litter_chance := 0.12
+## Drinks before the cooler is empty, for each cooler level.
+@export var drinks_per_refill := PackedInt32Array([8, 12, 18, 26])
+## Points off cleanliness for each dumbbell on the floor.
+@export var dumbbell_dirt := 6.0
+## How much a dirty gym spoils the mood: a gym that is 0% clean loses this much happiness.
+@export var dirty_unhappiness := 40.0
+
+@export_group("Milo, Chad and Jade")
+@export_range(0.0, 1.0) var plates_chance := 0.6
+@export_range(0.0, 1.0) var planner_chance := 0.5
+@export var planner_seconds := 30.0
+## Milo needs help less and less often: at the start, after 10 helps and after 30.
+@export var milo_help_chance := PackedFloat32Array([0.6, 0.3, 0.0])
+@export var milo_growth := PackedInt32Array([10, 30])
+@export var milo_unhelped_unhappiness := 4.0
 
 @export_group("Supplements")
 ## A boost can be stacked up to this many seconds.

@@ -50,9 +50,9 @@ func _play(minutes_to_play: float, start_level: int) -> void:
 			_steer()
 		if frame % 60 == 0:
 			_shop()
-			for key: String in ["waiting", "inside", "happiness", "floor coins"]:
+			for key: String in ["waiting", "inside", "happiness", "clean", "chores", "floor coins"]:
 				report[key] = report.get(key, 0.0) + {"waiting": _gym.waiting_count(), "inside": _gym.members_inside(),
-					"happiness": _state.happiness, "floor coins": get_nodes_in_group("coins").size()}[key]
+					"happiness": _state.happiness, "clean": _state.cleanliness, "chores": _gym.chores.size(), "floor coins": get_nodes_in_group("coins").size()}[key]
 		if frame % 36000 == 0:
 			print("%6.1f min  coins %d, spent %d, Bianca %d  averages: %s" % [_minutes, _state.coins, _spent, _helped, report.keys().map(func(k: String) -> String: return "%s %.1f" % [k, report[k] / 600.0])])
 			report = {}
@@ -82,6 +82,11 @@ func _steer() -> void:
 		targets.append_array(_gym.dumbbells.map(func(d: Node2D) -> Vector2: return d.position))
 	if player.carried >= 2 or (player.carried > 0 and _gym.dumbbells.is_empty()):
 		targets = [_gym.RACK_SPOT + Vector2(0, 12)]
+	for chore: Node2D in _gym.chores:
+		if player.position.distance_to(chore.position) < 42.0:  # stay here until the job is done
+			player.joystick.direction = Vector2.ZERO
+			return
+		targets.append(chore.position)
 	if _gym._problem and _gym._problem.wants_help():
 		targets = [_gym._problem.member.position]
 	if targets.is_empty():

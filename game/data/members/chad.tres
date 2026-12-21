@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="MemberData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="MemberData" format=3]
 
 [ext_resource type="Script" path="res://scripts/member_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/quirks/chad_quirk.gd" id="2"]
 
 [resource]
 script = ExtResource("1")
@@ -12,3 +13,4 @@ favourite = "bench"
 hello = "Yo, new owner!"
 patience_seconds = 45.0
 pay_bonus = 1.25
+quirk = ExtResource("2")
