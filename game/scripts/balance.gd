@@ -68,6 +68,27 @@ extends Resource
 @export var milo_growth := PackedInt32Array([10, 30])
 @export var milo_unhelped_unhappiness := 4.0
 
+@export_group("Bench press")
+@export var bench_from_level := 2
+@export var bench_tries_per_day := 5
+@export var first_bench_weight := 40
+@export var weight_step := 5
+## How far above your record you may try.
+@export var most_above_record := 10
+## A weight feels easy up to this much, and each strength level adds some more.
+@export var easy_weight := 40.0
+@export var easy_weight_per_level := 6.0
+## Coins for a lift: this times the weight times your gym level.
+@export var lift_pay := 0.6
+@export var bench_upgrade_bonus := 0.15
+## Strength points for the first level. Each next level needs this many more.
+@export var strength_step := 12
+@export var strength_levels := 30
+@export var strength_titles := PackedStringArray(["Noodle Arms", "Pump Rookie", "Rep Machine", "Bench Boss", "Plate Crusher", "Iron Legend"])
+## Passing every 20 kg for the first time gives gems.
+@export var milestone_kg := 20
+@export var milestone_gems := 5
+
 @export_group("Kai and Nana Dot")
 @export_range(0.0, 1.0) var selfie_chance := 0.6
 @export var selfie_seconds := 90.0

@@ -67,6 +67,7 @@ func _run() -> void:
 	await _test_menus(main)
 	await _test_bianca(state, gym, main)
 	await _test_kai_and_nana(state, gym)
+	await _test_bench_press(state)
 	_test_saving(state, saver)
 
 	# Feedback box
@@ -337,6 +338,27 @@ func _test_kai_and_nana(state: Node, gym: Node2D) -> void:
 	for member: Node2D in gym.members:
 		member.queue_free()
 	gym.members.clear()
+
+
+func _test_bench_press(state: Node) -> void:
+	var bench: Control = get_nodes_in_group("pausing_menus").back()
+	state.bench_tries_used = 0
+	bench.open()
+	_check(paused and bench.visible, "the bench press opens")
+	bench._change_weight(5)
+	_check(bench._kilos == state.balance.first_bench_weight, "you can't pick far more than your record")
+	var gems: int = state.gems
+	bench._start_lift()
+	await _play_minigame(bench, true)
+	_check(state.bench_record == 40 and state.gems == gems + 10 and state.strength_points == 8, "a new record gives strength and gems")
+	bench.open()
+	bench._start_lift()
+	await _play_minigame(bench, false)
+	_check(state.bench_record == 40 and state.bench_tries_left() == 3, "a failed lift costs a try, not your record")
+	state.today = "2000-01-01"
+	_check(state.bench_tries_left() == 5, "tomorrow you get new tries")
+	state.strength_points = 100_000
+	_check(state.strength_level() == 30 and state.strength_title() == "Iron Legend", "strength stops at the top level")
 
 
 func _play_minigame(game: Control, well: bool) -> void:

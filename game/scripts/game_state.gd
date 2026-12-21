@@ -29,6 +29,10 @@ var task_progress := 0
 var happiness := balance.starting_happiness
 var cleanliness := 100.0
 var friendship := {}  # regular id -> how many times you helped them
+var bench_record := 0  # the heaviest lift in kg
+var strength_points := 0
+var bench_tries_used := 0
+var today := ""  # the day the tries were counted for
 var coins_on_floor := 0  # money you haven't picked up yet
 var owned := {}  # upgrade id -> level, only for things you have upgraded
 var scoops := {}  # supplement id -> how many you have
@@ -116,6 +120,58 @@ func pay_bonus_of(person: MemberData) -> float:
 
 func helps_for(id: String) -> int:
 	return friendship.get(id, 0)
+
+
+# ---------- Bench press and strength ----------
+
+## Starts a fresh day if the date has changed since last time.
+func check_new_day() -> void:
+	var date := Time.get_date_string_from_system()
+	if date != today:
+		today = date
+		bench_tries_used = 0
+
+
+func bench_tries_left() -> int:
+	check_new_day()
+	return maxi(0, balance.bench_tries_per_day - bench_tries_used)
+
+
+func heaviest_allowed() -> int:
+	return maxi(balance.first_bench_weight, bench_record + balance.most_above_record)
+
+
+## Your strength level, from 1 upwards. Each level needs more points than the last.
+func strength_level() -> int:
+	var level := 1
+	var points_left := strength_points
+	while level < balance.strength_levels and points_left >= level * balance.strength_step:
+		points_left -= level * balance.strength_step
+		level += 1
+	return level
+
+
+func strength_title() -> String:
+	var titles := balance.strength_titles
+	return titles[mini((strength_level() - 1) * titles.size() / balance.strength_levels, titles.size() - 1)]
+
+
+## Hands out the rewards for one try, and tells you what you got.
+func finish_lift(kilos: int, won: bool) -> Dictionary:
+	bench_tries_used += 1
+	var got := {"strength": kilos / 5 if won else 2, "coins": 0, "gems": 0, "record": won and kilos > bench_record}
+	if won:
+		var bench_level: int = owned.get("bench", 1)
+		got.coins = roundi(kilos * gym_level * balance.lift_pay * (1.0 + balance.bench_upgrade_bonus * (bench_level - 1)))
+	if got.record:
+		var milestones := kilos / balance.milestone_kg - bench_record / balance.milestone_kg
+		got.gems = milestones * balance.milestone_gems
+		bench_record = kilos
+	strength_points += got.strength
+	coins += got.coins
+	gems += got.gems
+	changed.emit()
+	return got
 
 
 # ---------- Upgrades ----------
@@ -231,6 +287,8 @@ func unlocks_at(level: int) -> PackedStringArray:
 	for person in regulars:
 		if person.arrives_at_level == level:
 			news.append("%s joins the gym" % person.display_name)
+	if level == balance.bench_from_level:
+		news.append("Bench press records")
 	if level == balance.squeak_from_level:
 		news.append("Squeak the helper rat")
 	if level == supplements_level():
@@ -293,6 +351,10 @@ func to_save() -> Dictionary:
 		"task_progress": task_progress,
 		"happiness": happiness,
 		"friendship": friendship.duplicate(),
+		"bench_record": bench_record,
+		"strength_points": strength_points,
+		"bench_tries_used": bench_tries_used,
+		"today": today,
 		"owned": owned.duplicate(),
 		"scoops": scoops.duplicate(),
 		"boosts": boosts.duplicate(),
@@ -309,6 +371,10 @@ func from_save(data: Dictionary) -> void:
 	gym_xp = clampi(int(_number(data, "gym_xp")), 0, maxi(0, xp_needed() - 1))
 	task_progress = clampi(int(_number(data, "task_progress")), 0, balance.task_dumbbells - 1)
 	happiness = clampf(_number(data, "happiness", balance.starting_happiness), 0.0, 100.0)
+	bench_record = maxi(0, int(_number(data, "bench_record")))
+	strength_points = maxi(0, int(_number(data, "strength_points")))
+	bench_tries_used = maxi(0, int(_number(data, "bench_tries_used")))
+	today = data.today if data.get("today") is String else ""
 	var saved_friends := _section(data, "friendship")
 	for person in regulars:
 		if saved_friends.has(person.id):
@@ -341,6 +407,10 @@ func _clear() -> void:
 	happiness = balance.starting_happiness
 	cleanliness = 100.0
 	friendship = {}
+	bench_record = 0
+	strength_points = 0
+	bench_tries_used = 0
+	today = ""
 	coins_on_floor = 0
 	owned = {}
 	scoops = {}
