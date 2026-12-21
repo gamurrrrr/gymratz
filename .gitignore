@@ -1,0 +1,7 @@
+# Things the computer makes for itself. They can always be re-made, so we don't save them.
+.godot/
+build/
+.godot-bin/
+__pycache__/
+node_modules/
+.DS_Store

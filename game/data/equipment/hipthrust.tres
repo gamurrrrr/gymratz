@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/equipment_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "hipthrust"
+display_name = "Hip-Thrust Machine"
+unlock_level = 6
+area = Rect2(34, 552, 96, 52)
+is_flat = true
