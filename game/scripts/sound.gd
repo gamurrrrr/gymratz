@@ -10,6 +10,7 @@ const SHORTEST_GAP := 0.05  # so ten coins at once don't become a loud mess
 var path := "user://settings.cfg"
 var volumes := {"Music": 0.6, "Sounds": 0.8}
 var vibration := true
+var use_pounds := false  # show weights in lbs instead of kg
 
 var _voices: Array[AudioStreamPlayer] = []
 var _next := 0
@@ -80,6 +81,7 @@ func save_settings() -> void:
 	for bus: String in volumes:
 		file.set_value("volume", bus, volumes[bus])
 	file.set_value("phone", "vibration", vibration)
+	file.set_value("weights", "pounds", use_pounds)
 	file.save(path)
 
 
@@ -90,6 +92,7 @@ func _load_settings() -> void:
 		var volume: Variant = file.get_value("volume", bus, volumes[bus])
 		set_volume(bus, volume if volume is float else volumes[bus])
 	vibration = file.get_value("phone", "vibration", true) == true
+	use_pounds = file.get_value("weights", "pounds", false) == true
 
 
 # Go quiet when the player switches to another tab or app.

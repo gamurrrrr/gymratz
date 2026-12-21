@@ -59,7 +59,8 @@ func _process(_delta: float) -> void:
 		Sound.play("done")
 		return
 	_words.text = WORDS[STEPS[GameState.guide_step]]
-	_bubble.position = Vector2(66, _floor_height() - 186)
+	# A bit higher when the arrow points at a button, so it doesn't cover the arrow.
+	_bubble.position = Vector2(66, _floor_height() - (232 if STEPS[GameState.guide_step] in BUTTONS else 186))
 	queue_redraw()
 
 

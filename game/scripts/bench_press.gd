@@ -72,7 +72,7 @@ func on_closed(won: bool) -> void:
 	gym.view.shout(gym.player.position, 112, words, Palette.LIME, 16, 1.6)
 	if got.record:
 		Sound.vibrate(120)
-		gym.view.shout(gym.player.position, 142, "NEW RECORD! %d kg" % _kilos, Palette.YELLOW, 26, 1.6)
+		gym.view.shout(gym.player.position, 142, "NEW RECORD! " + Ui.weight(_kilos), Palette.YELLOW, 26, 1.6)
 
 
 func draw_meter(canvas: Node2D) -> void:
@@ -135,10 +135,10 @@ func _build_chooser(parent: Control) -> void:
 func _change_weight(steps: int) -> void:
 	var balance := GameState.balance
 	_kilos = clampi(_kilos + steps * balance.weight_step, balance.weight_step * 4, GameState.heaviest_allowed())
-	_weight.text = "%d kg" % _kilos
+	_weight.text = Ui.weight(_kilos)
 	var tries := GameState.bench_tries_left()
 	_facts.text = "Your record: %s\nStrength level %d: %s\nTries left today: %d" % [
-		"%d kg" % GameState.bench_record if GameState.bench_record else "none yet",
+		Ui.weight(GameState.bench_record) if GameState.bench_record else "none yet",
 		GameState.strength_level(), GameState.strength_title(), tries]
 	_lift.disabled = tries == 0
 	_lift.text = "Lift!" if tries else "Back tomorrow"
@@ -157,5 +157,5 @@ func _start_lift() -> void:
 	meter.move_zone()
 	_choosing = false
 	_delay = START_DELAY
-	_message.text = "Push %d kg!" % _kilos
+	_message.text = "Push %s!" % Ui.weight(_kilos)
 	_chooser.hide()

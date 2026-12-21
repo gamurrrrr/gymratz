@@ -129,6 +129,9 @@ extends Resource
 ## How long Nana stares before the other person runs away.
 @export var stare_seconds := 25.0
 @export_range(0.0, 1.0) var gem_tip_chance := 0.25
+## Her cookies: how often she brings them, and how long they last.
+@export_range(0.0, 1.0) var cookie_chance := 0.6
+@export var cookie_seconds := 40.0
 
 @export_group("Friendship")
 ## How many times you help a regular to get 2, 3 and 4 hearts, and the gems for each.

@@ -14,6 +14,7 @@ extends Resource
 ## Nobody can use the machine until it's done.
 @export var blocks_machine := false
 ## Points off cleanliness, and straight off happiness, while it's there.
+## Below zero makes people happier (cookies!).
 @export var dirt := 0.0
 @export var unhappiness := 0.0
 ## Coins for doing it, times your gym level.

@@ -1,6 +1,6 @@
 class_name SettingsMenu
 extends GameMenu
-## Music and sound volume, and vibration.
+## Music and sound volume, vibration, and kilos or pounds.
 
 func _init() -> void:
 	super("SETTINGS")
@@ -16,6 +16,12 @@ func build_list() -> void:
 		Sound.vibrate(80)
 		_refresh())
 	add_card(preload("res://assets/icons/arm.png"), "Vibration", "A little buzz for big moments, on phones that can.", button)
+	var unit := Ui.button("lbs" if Sound.use_pounds else "kg", Palette.SKY, 18)
+	unit.pressed.connect(func() -> void:
+		Sound.use_pounds = not Sound.use_pounds
+		Sound.save_settings()
+		_refresh())
+	add_card(preload("res://assets/icons/barbell.png"), "Weights", "Show kilos or pounds.", unit)
 
 
 func _add_slider(title: String, bus: String) -> void:

@@ -26,7 +26,8 @@ func _ready() -> void:
 	shadow.texture = preload("res://assets/icons/shadow.png")
 	shadow.scale = Vector2.ONE * CharacterRig.ART_SCALE * 0.7
 	view.add_child(shadow)
-	_picture.texture = preload("res://assets/icons/squeak.png")
+	_get_dressed()
+	GameState.leveled_up.connect(func(_level: int) -> void: _get_dressed())
 	_picture.scale = Vector2.ONE * CharacterRig.ART_SCALE
 	_picture.offset.y = -_picture.texture.get_height() / 2.0 + 18.0
 	view.add_child(_picture)
@@ -47,6 +48,11 @@ func _physics_process(delta: float) -> void:
 	if _path.is_empty():
 		_choose()
 	_run(delta)
+
+
+# At the top gym level he turns gold.
+func _get_dressed() -> void:
+	_picture.texture = load("res://assets/icons/%s.png" % ("squeak_gold" if GameState.is_top_level() else "squeak"))
 
 
 # A little hop while he runs, and he looks the way he's going.
