@@ -35,7 +35,7 @@ func _ready() -> void:
 	OS.add_logger(_log)
 	add_child(_sender)
 	_build_window()
-	_bug.position = Vector2(get_viewport().get_visible_rect().size.x, 690)
+	_bug.position = Vector2(get_viewport().get_visible_rect().size.x, 610)
 	_bug.tapped.connect(open)
 	add_child(_bug)
 	_bug.keep_on_screen()

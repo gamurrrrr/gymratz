@@ -196,7 +196,11 @@ func _update_happiness(delta: float) -> void:
 		goal -= chore.data.unhappiness
 	if _problem:
 		goal -= _problem.station.queue.size() * balance.hog_queue_unhappiness
-	GameState.happiness = move_toward(GameState.happiness, clampf(goal, 0.0, 100.0), HAPPINESS_SPEED * delta)
+	goal = clampf(goal, 0.0, 100.0)
+	var speed := HAPPINESS_SPEED
+	if goal < GameState.happiness:
+		speed /= GameState.boost(SupplementData.Effect.FRESH)
+	GameState.happiness = move_toward(GameState.happiness, goal, speed * delta)
 
 
 ## The machine with this id, or null if it isn't here yet.
@@ -219,6 +223,7 @@ func _let_squeak_in() -> void:
 		_squeak = Squeak.new()
 		_squeak.gym = self
 		_squeak.paths = _paths
+		_squeak.position = Squeak.DROP_OFF
 		_bring_in(_squeak, _squeak.view)
 
 
@@ -347,6 +352,7 @@ func _do_chores(delta: float) -> void:
 
 func _on_chore_finished(chore: Chore) -> void:
 	Sound.play("done")
+	GameState.count_for_tasks("chore")
 	view.shout(chore.position, 100, chore.data.done_text, Palette.LIME, 16, 0.4)
 	drop_coins(chore.data.reward * GameState.gym_level, chore.position)
 
@@ -356,7 +362,8 @@ func _make_mess(station: Station) -> void:
 	var balance := GameState.balance
 	var front := item.spots[0]
 	if item.kind == EquipmentData.Kind.DRINK:
-		_drinks_left -= 1
+		if GameState.boost(SupplementData.Effect.FRESH) <= 1.0:
+			_drinks_left -= 1
 		if _drinks_left <= 0:
 			_drinks_left = balance.drinks_per_refill[station.level() - 1]
 			add_chore("cooler", front, station)

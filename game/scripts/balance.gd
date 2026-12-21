@@ -68,6 +68,23 @@ extends Resource
 @export var milo_growth := PackedInt32Array([10, 30])
 @export var milo_unhelped_unhappiness := 4.0
 
+@export_group("Every day")
+@export var tasks_from_level := 3
+@export var tasks_per_day := 3
+## A bonus for finishing all of today's tasks.
+@export var chest_gems := 5
+## The 7 login presents. Coins are multiplied by your gym level.
+@export var login_coins := PackedInt32Array([100, 150, 0, 250, 200, 400, 0])
+@export var login_gems := PackedInt32Array([0, 0, 5, 0, 0, 0, 20])
+@export var login_scoops := PackedInt32Array([0, 1, 0, 0, 2, 0, 0])
+## Coins per minute while you're away, for each gym level.
+@export var away_coins_per_minute := PackedInt32Array([5, 10, 20, 40, 60, 100, 150, 220, 300, 350])
+@export var away_minutes_limit := 120
+## Shorter breaks than this don't count.
+@export var away_minutes_from := 3
+## The price of one scoop when you have run out.
+@export var scoop_gems := 8
+
 @export_group("Bench press")
 @export var bench_from_level := 2
 @export var bench_tries_per_day := 5

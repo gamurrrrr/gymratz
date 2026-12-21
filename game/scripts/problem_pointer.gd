@@ -8,6 +8,10 @@ const EDGE := Vector2(44, 44)
 var gym: Gym
 
 
+func _init() -> void:
+	hide()
+
+
 func _process(_delta: float) -> void:
 	var target: Variant = gym.problem_spot()
 	hide()

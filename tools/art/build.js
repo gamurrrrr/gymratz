@@ -45,7 +45,10 @@ function squeak() {
 }
 
 const ICONS = {
-  squeak: squeak(), gear: icon.gear(0, 0, 13), knob: el('circle', { cx: 0, cy: 0, r: 4, fill: P.yellow, ...st(1.2) }), cards: icon.cards(0, 0, 1.2),
+  squeak: squeak(), gear: icon.gear(0, 0, 13),
+  calendar: el('rect', { x: -15, y: -13, width: 30, height: 29, rx: 5, fill: '#fff', ...st(2.8) }) + el('path', { d: 'M-15,-4 L-15,-8 Q-15,-13 -10,-13 L10,-13 Q15,-13 15,-8 L15,-4Z', fill: P.red, ...st(2.8) }) + el('path', { d: 'M-7,-17 L-7,-10 M7,-17 L7,-10', stroke: INK, stroke_width: 4, stroke_linecap: 'round' }) + icon.star(0, 6, 8),
+  gift: el('rect', { x: -14, y: -3, width: 28, height: 19, rx: 3, fill: P.hotpink, ...st(2.8) }) + el('rect', { x: -17, y: -10, width: 34, height: 9, rx: 3, fill: P.hotpink, ...st(2.8) }) + el('rect', { x: -4, y: -10, width: 8, height: 26, fill: P.yellow, ...st(2) }) + el('path', { d: 'M0,-10 Q-14,-22 -11,-12 Q-8,-9 0,-10 Q14,-22 11,-12 Q8,-9 0,-10Z', fill: P.yellow, ...st(2.6) }),
+  electrolytes: tub(P.mint, el('path', { d: 'M0,-2 Q6,5 4,8 Q0,12 -4,8 Q-6,5 0,-2Z', fill: P.sky, ...st(1.8) })), bcaas: tub(P.lilac, icon.heart(0, 4, 5)), knob: el('circle', { cx: 0, cy: 0, r: 4, fill: P.yellow, ...st(1.2) }), cards: icon.cards(0, 0, 1.2),
   up: icon.up(0, 0, 1, '#FFFFFF'), person: icon.person(0, 0, 11), heart: icon.heart(0, 0, 10), check: icon.check(0, 0, 11),
   barbell: barbell(0, 0, 66, 1, P.hotpink), shaker, ringlight: ringlight(0, 0, 0.8),
   pre_workout: tub(P.sky, icon.bolt(0, 4, 0.62)), creatine: tub(P.orange, icon.coin(0, 4, 7)),

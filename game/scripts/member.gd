@@ -116,7 +116,7 @@ func _physics_process(delta: float) -> void:
 		Doing.WALKING:
 			_walk(delta)
 		Doing.WAITING:
-			_patience -= delta * patience_speed / data.patience_seconds
+			_patience -= delta * patience_speed / data.patience_seconds / GameState.boost(SupplementData.Effect.CALM)
 			_mood.show_patience(_patience)
 			if _patience <= 0.0:
 				gave_up.emit()

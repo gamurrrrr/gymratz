@@ -19,6 +19,7 @@ var gym_upgrades: Array[UpgradeData] = []
 var regulars: Array[MemberData] = []
 var walk_in: MemberData
 var supplements: Array[SupplementData] = []
+var daily_tasks: Array[DailyTaskData] = []
 var chores := {}  # chore id -> its ChoreData
 
 var coins := 0
@@ -32,7 +33,11 @@ var friendship := {}  # regular id -> how many times you helped them
 var bench_record := 0  # the heaviest lift in kg
 var strength_points := 0
 var bench_tries_used := 0
-var today := ""  # the day the tries were counted for
+var today := ""  # the day the tries and tasks were counted for
+var task_counts := {}  # daily task id -> how far you are today
+var tasks_claimed: Array[String] = []  # including "chest"
+var login_day := 0  # how many login presents you have opened
+var login_claimed_on := ""
 var coins_on_floor := 0  # money you haven't picked up yet
 var owned := {}  # upgrade id -> level, only for things you have upgraded
 var scoops := {}  # supplement id -> how many you have
@@ -43,6 +48,7 @@ func _init() -> void:
 	equipment.assign(_load_folder("equipment/"))
 	gym_upgrades.assign(_load_folder("gym_upgrades/"))
 	supplements.assign(_load_folder("supplements/"))
+	daily_tasks.assign(_load_folder("daily_tasks/"))
 	for chore: ChoreData in _load_folder("chores/"):
 		chores[chore.id] = chore
 	for person: MemberData in _load_folder("members/"):
@@ -75,6 +81,7 @@ func add_gems(amount: int) -> void:
 
 func dumbbells_returned(count: int) -> void:
 	task_progress += count
+	count_for_tasks("dumbbell", count)
 	while task_progress >= balance.task_dumbbells:
 		task_progress -= balance.task_dumbbells
 		coins += balance.task_reward
@@ -130,7 +137,92 @@ func check_new_day() -> void:
 	if date != today:
 		today = date
 		bench_tries_used = 0
+		task_counts = {}
+		tasks_claimed.clear()
 
+
+# ---------- Daily tasks and login presents ----------
+
+## The same three for the whole day, picked using the date.
+func todays_tasks() -> Array[DailyTaskData]:
+	check_new_day()
+	var picked: Array[DailyTaskData] = []
+	if gym_level < balance.tasks_from_level:
+		return picked
+	var dice := RandomNumberGenerator.new()
+	dice.seed = hash(today)
+	var choices := daily_tasks.duplicate()
+	while choices and picked.size() < balance.tasks_per_day:
+		var task: DailyTaskData = choices.pop_at(dice.randi_range(0, choices.size() - 1))
+		if gym_level >= task.from_gym_level or task.id in tasks_claimed:
+			picked.append(task)
+	return picked
+
+
+## Scripts call this when you do something a daily task may be counting.
+func count_for_tasks(id: String, amount := 1) -> void:
+	check_new_day()
+	task_counts[id] = task_counts.get(id, 0) + amount
+	changed.emit()
+
+
+func is_task_ready(task: DailyTaskData) -> bool:
+	return task_counts.get(task.id, 0) >= task.goal and task.id not in tasks_claimed
+
+
+func claim_task(task: DailyTaskData) -> void:
+	if not is_task_ready(task):
+		return
+	tasks_claimed.append(task.id)
+	coins += task.coins * gym_level
+	add_gems(task.gems)
+
+
+func is_chest_ready() -> bool:
+	var tasks := todays_tasks()
+	return "chest" not in tasks_claimed and not tasks.is_empty() and tasks.all(func(task: DailyTaskData) -> bool: return task.id in tasks_claimed)
+
+
+func claim_chest() -> void:
+	if is_chest_ready():
+		tasks_claimed.append("chest")
+		_give_scoops(1)
+		add_gems(balance.chest_gems)
+
+
+func is_login_ready() -> bool:
+	check_new_day()
+	return login_claimed_on != today
+
+
+## Missing a day is fine: the presents just wait for you.
+func claim_login() -> void:
+	if not is_login_ready():
+		return
+	var day := login_day % balance.login_coins.size()
+	login_claimed_on = today
+	login_day += 1
+	coins += balance.login_coins[day] * gym_level
+	_give_scoops(balance.login_scoops[day])
+	add_gems(balance.login_gems[day])
+
+
+## How many presents are waiting on the Today page.
+func presents_ready() -> int:
+	return int(is_login_ready()) + int(is_chest_ready()) + todays_tasks().filter(is_task_ready).size()
+
+
+## What the gym earned while the game was closed. Gives you the money too.
+func collect_away_coins(seconds_away: float) -> int:
+	var minutes := minf(seconds_away / 60.0, balance.away_minutes_limit)
+	if minutes < balance.away_minutes_from:
+		return 0
+	var earned := int(minutes * balance.away_coins_per_minute[gym_level - 1])
+	add_coins(earned)
+	return earned
+
+
+# ---------- Bench press tries ----------
 
 func bench_tries_left() -> int:
 	check_new_day()
@@ -159,6 +251,7 @@ func strength_title() -> String:
 ## Hands out the rewards for one try, and tells you what you got.
 func finish_lift(kilos: int, won: bool) -> Dictionary:
 	bench_tries_used += 1
+	count_for_tasks("lift")
 	var got := {"strength": kilos / 5 if won else 2, "coins": 0, "gems": 0, "record": won and kilos > bench_record}
 	if won:
 		var bench_level: int = owned.get("bench", 1)
@@ -210,6 +303,7 @@ func buy(item: UpgradeData) -> bool:
 		return false
 	var step := level_of(item) - item.first_level
 	coins -= item.costs[step]
+	count_for_tasks("upgrade")
 	owned[item.id] = level_of(item) + 1
 	upgraded.emit(item)
 	add_xp(item.xp[step])
@@ -271,7 +365,10 @@ func add_xp(amount: int) -> void:
 		gym_level += 1
 		gems += levels.gem_reward[gym_level - 1]
 		for supplement in supplements:
-			scoops[supplement.id] = scoops_of(supplement) + levels.scoop_reward[gym_level - 1]
+			if supplement.from_gym_level == gym_level:
+				scoops[supplement.id] = scoops_of(supplement) + 3
+			elif supplement.from_gym_level < gym_level:
+				scoops[supplement.id] = scoops_of(supplement) + levels.scoop_reward[gym_level - 1]
 		leveled_up.emit(gym_level)
 	if is_top_level():
 		gym_xp = 0
@@ -293,6 +390,11 @@ func unlocks_at(level: int) -> PackedStringArray:
 		news.append("Squeak the helper rat")
 	if level == supplements_level():
 		news.append("The Supps menu")
+	if level == balance.tasks_from_level:
+		news.append("Daily tasks")
+	for supplement in supplements:
+		if supplement.from_gym_level == level and level > supplements_level():
+			news.append("%s in the Supps menu" % supplement.display_name)
 	if all_upgrades().any(func(item: UpgradeData) -> bool: return level in item.needs_gym_level):
 		news.append("New upgrades to buy")
 	return news
@@ -314,6 +416,27 @@ func scoops_of(supplement: SupplementData) -> int:
 
 func seconds_left(supplement: SupplementData) -> float:
 	return boosts.get(supplement.id, 0.0)
+
+
+func is_supplement_open(supplement: SupplementData) -> bool:
+	return gym_level >= supplement.from_gym_level
+
+
+func can_buy_scoop(supplement: SupplementData) -> bool:
+	return is_supplement_open(supplement) and gems >= balance.scoop_gems
+
+
+func buy_scoop(supplement: SupplementData) -> void:
+	if can_buy_scoop(supplement):
+		scoops[supplement.id] = scoops_of(supplement) + 1
+		add_gems(-balance.scoop_gems)
+
+
+# Free scoops of everything you have unlocked.
+func _give_scoops(count: int) -> void:
+	for supplement in supplements:
+		if is_supplement_open(supplement):
+			scoops[supplement.id] = scoops_of(supplement) + count
 
 
 ## Taking the same one again adds time (up to a limit) instead of extra power.
@@ -355,6 +478,10 @@ func to_save() -> Dictionary:
 		"strength_points": strength_points,
 		"bench_tries_used": bench_tries_used,
 		"today": today,
+		"task_counts": task_counts.duplicate(),
+		"tasks_claimed": tasks_claimed.duplicate(),
+		"login_day": login_day,
+		"login_claimed_on": login_claimed_on,
 		"owned": owned.duplicate(),
 		"scoops": scoops.duplicate(),
 		"boosts": boosts.duplicate(),
@@ -375,6 +502,15 @@ func from_save(data: Dictionary) -> void:
 	strength_points = maxi(0, int(_number(data, "strength_points")))
 	bench_tries_used = maxi(0, int(_number(data, "bench_tries_used")))
 	today = data.today if data.get("today") is String else ""
+	var saved_counts := _section(data, "task_counts")
+	for task in daily_tasks:
+		if saved_counts.has(task.id):
+			task_counts[task.id] = maxi(0, int(_number(saved_counts, task.id)))
+	if data.get("tasks_claimed") is Array:
+		for id: Variant in data.tasks_claimed:
+			tasks_claimed.append(str(id))
+	login_day = maxi(0, int(_number(data, "login_day")))
+	login_claimed_on = data.login_claimed_on if data.get("login_claimed_on") is String else ""
 	var saved_friends := _section(data, "friendship")
 	for person in regulars:
 		if saved_friends.has(person.id):
@@ -411,6 +547,10 @@ func _clear() -> void:
 	strength_points = 0
 	bench_tries_used = 0
 	today = ""
+	task_counts = {}
+	tasks_claimed = []
+	login_day = 0
+	login_claimed_on = ""
 	coins_on_floor = 0
 	owned = {}
 	scoops = {}

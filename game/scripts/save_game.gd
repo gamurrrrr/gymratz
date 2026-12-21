@@ -7,6 +7,7 @@ const VERSION := 1
 const SECONDS_BETWEEN_SAVES := 5.0
 
 var path := "user://save.json"
+var seconds_away := 0.0  # how long the game was closed
 var _started := false  # don't save until the old save has been read
 var _countdown := SECONDS_BETWEEN_SAVES
 
@@ -33,11 +34,15 @@ func _notification(what: int) -> void:
 
 ## Reads the save if there is one. Call this once, before building the gym.
 func load_game() -> void:
+	seconds_away = 0.0
 	_started = true
 	for file: String in [path, _backup_path()]:
 		var data := _read(file)
 		if data:
 			GameState.from_save(data.state)
+			var saved_at: Variant = data.get("saved_at")
+			if saved_at is float:
+				seconds_away = maxf(0.0, Time.get_unix_time_from_system() - saved_at)
 			return
 	if FileAccess.file_exists(path):
 		push_warning("The save file could not be read, so this is a new game.")
@@ -54,7 +59,7 @@ func save() -> void:
 	if file == null:
 		push_warning("Could not save: %s" % error_string(FileAccess.get_open_error()))
 		return
-	file.store_string(JSON.stringify({"version": VERSION, "state": GameState.to_save()}))
+	file.store_string(JSON.stringify({"version": VERSION, "saved_at": Time.get_unix_time_from_system(), "state": GameState.to_save()}))
 	file.close()
 	if _read(path):
 		DirAccess.rename_absolute(path, _backup_path())

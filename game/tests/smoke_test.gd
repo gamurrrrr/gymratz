@@ -70,6 +70,7 @@ func _run() -> void:
 	await _test_kai_and_nana(state, gym)
 	await _test_bench_press(state)
 	_test_sound()
+	_test_today(state, saver)
 	_test_saving(state, saver)
 
 	# Feedback box
@@ -340,6 +341,40 @@ func _test_kai_and_nana(state: Node, gym: Node2D) -> void:
 	for member: Node2D in gym.members:
 		member.queue_free()
 	gym.members.clear()
+
+
+func _test_today(state: Node, saver: Node) -> void:
+	state.today = "2000-01-01"
+	state.login_claimed_on = "2000-01-01"
+	state.login_day = 2
+	state.task_counts = {"dumbbell": 99}
+	var gems: int = state.gems
+	_check(state.is_login_ready(), "a new day brings a login present")
+	state.claim_login()
+	state.claim_login()
+	_check(state.gems == gems + 5 and state.login_day == 3, "you can open it once a day")
+	_check(state.task_counts.is_empty(), "daily tasks start fresh")
+	var tasks: Array = state.todays_tasks()
+	_check(tasks.size() == 3 and tasks == state.todays_tasks(), "three daily tasks, the same all day")
+	_check(not state.is_task_ready(tasks[0]), "a task isn't ready at the start")
+	for task: Resource in tasks:
+		state.count_for_tasks(task.id, task.goal)
+		state.claim_task(task)
+	gems = state.gems
+	state.claim_task(tasks[0])
+	state.claim_chest()
+	state.claim_chest()
+	_check(state.gems == gems + state.balance.chest_gems and state.presents_ready() == 0, "three tasks open the bonus chest, once")
+
+	state.gym_level = 4
+	_check(state.collect_away_coins(60) == 0, "a short break earns nothing")
+	_check(state.collect_away_coins(3600) == 60 * 40, "an hour away earns coins")
+	_check(state.collect_away_coins(1e9) == 120 * 40, "but only up to two hours")
+	_check(not state.is_supplement_open(_supplement(state, "bcaas")), "BCAAs come later")
+	state.gym_level = 10
+	saver.save()
+	saver.load_game()
+	_check(saver.seconds_away < 5.0, "the save remembers when you left")
 
 
 func _test_sound() -> void:

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SupplementData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/supplement_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/bcaas.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = "bcaas"
+display_name = "BCAAs"
+flavour = "Watermelon Chill"
+description = "Queues are 50% more patient"
+effect = 3
+from_gym_level = 5
+strength = 1.5
+duration_seconds = 600.0
+cheer = "So calm..."
+icon = ExtResource("2")

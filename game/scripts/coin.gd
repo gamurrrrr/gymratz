@@ -65,6 +65,7 @@ func _physics_process(delta: float) -> void:
 		if distance < 12.0:
 			GameState.coins_on_floor -= value
 			GameState.add_coins(value)
+			GameState.count_for_tasks("coin")
 			Sound.play("coin")
 			PopText.show_at(view.get_parent(), player.view.position + Vector2(0, -80), "+$%d" % value, Palette.YELLOW)
 			queue_free()
