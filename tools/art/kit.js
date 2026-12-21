@@ -49,10 +49,10 @@ const EQ = {
   cooler: (x, y, w, h, o = {}) => block(x, y + 16, w, h - 16, '#E9EEF8', 5, 6) + el('rect', { x: x + 8, y: y + 26, width: w - 16, height: 6, rx: 3, fill: P.blue, ...st(2) })
     + el('rect', { x: x + 3, y: y - 6, width: w - 6, height: 26, rx: 9, fill: o.state === 'empty' ? 'rgba(160,220,255,.35)' : '#7FD3FF', ...st(2.8) })
     + (o.state === 'empty' ? el('rect', { x: x + 5, y: y + 13, width: w - 10, height: 5, rx: 2, fill: '#7FD3FF' }) : ''),
-  bench: (x, y, w, h) => el('rect', { x: x - 2, y: y + 14, width: w + 4, height: h - 10, rx: 12, fill: P.sky, ...st(3), opacity: 1 })
+  bench: (x, y, w, h, o = {}) => el('rect', { x: x - 2, y: y + 14, width: w + 4, height: h - 10, rx: 12, fill: P.sky, ...st(3), opacity: 1 })
     + block(x + 20, y + 24, 12, 16, '#8C93A8', 4, 3) + block(x + w - 32, y + 24, 12, 16, '#8C93A8', 4, 3)
     + block(x + 14, y + 30, w - 28, 18, P.red, 6, 9) + el('rect', { x: x + 20, y: y + 33, width: w - 50, height: 4, rx: 2, fill: '#fff', opacity: .4 })
-    + el('path', { d: `M${x + 40},${y + 36} L${x + 46},${y + 42} M${x + 60},${y + 33} L${x + 56},${y + 40}`, stroke: INK, stroke_width: 2, stroke_linecap: 'round' }) // torn pad
+    + (o.level > 1 ? '' : el('path', { d: `M${x + 40},${y + 36} L${x + 46},${y + 42} M${x + 60},${y + 33} L${x + 56},${y + 40}`, stroke: INK, stroke_width: 2, stroke_linecap: 'round' })) // torn pad
     + barbell(x + w / 2, y + 24, w + 10, 0.8, P.blue),
   treadmill: (x, y, w, h, o = {}) => block(x, y, w, h, '#4A4F6A', 7, 10) + el('rect', { x: x + 6, y: y + 22, width: w - 12, height: h - 30, rx: 5, fill: '#2C2F44' })
     + [0, 1, 2, 3, 4, 5].map(i => el('path', { d: `M${x + 8},${y + 30 + i * 11} L${x + w - 8},${y + 30 + i * 11}`, stroke: '#3D4160', stroke_width: 2 })).join('')
@@ -83,7 +83,7 @@ const EQ = {
     + block(x + 18, y - 4, 36, 26, '#3D4160', 4, 4) + el('rect', { x: x + 22, y: y, width: 28, height: 16, rx: 2, fill: '#9CF0FF' })
     + el('circle', { cx: x + 80, cy: y + 18, r: 7, fill: P.yellow, ...st(2.4) }) + el('rect', { x: x + 78, y: y + 8, width: 4, height: 4, fill: INK })
     + block(x + w - 34, y + 2, 22, 22, '#8C5A3C', 4, 6) + [[-6, -8], [4, -10], [0, -16], [8, -2], [-8, 0]].map(([a, b]) => el('ellipse', { cx: x + w - 23 + a, cy: y + 6 + b, rx: 6, ry: 9, fill: P.green, ...st(2.2), transform: `rotate(${a * 4} ${x + w - 23 + a} ${y + 6 + b})` })).join(''),
-  mirror: (x, y, w, h) => el('rect', { x, y, width: w, height: h, rx: 6, fill: '#D6F4FF', ...st(3.5) }) + el('path', { d: `M${x + 14},${y + h - 4} L${x + 30},${y + 4} M${x + 26},${y + h - 4} L${x + 36},${y + 4}`, stroke: '#fff', stroke_width: 4, stroke_linecap: 'round' })
-    + el('path', { d: `M${x + w - 18},${y + 4} L${x + w - 26},${y + 14} L${x + w - 20},${y + 16} L${x + w - 30},${y + h - 4}`, fill: 'none', stroke: '#8DB5C9', stroke_width: 1.6 }),
+  mirror: (x, y, w, h, o = {}) => el('rect', { x, y, width: w, height: h, rx: 6, fill: '#D6F4FF', ...st(3.5) }) + el('path', { d: `M${x + 14},${y + h - 4} L${x + 30},${y + 4} M${x + 26},${y + h - 4} L${x + 36},${y + 4}`, stroke: '#fff', stroke_width: 4, stroke_linecap: 'round' })
+    + (o.level > 1 ? '' : el('path', { d: `M${x + w - 18},${y + 4} L${x + w - 26},${y + 14} L${x + w - 20},${y + 16} L${x + w - 30},${y + h - 4}`, fill: 'none', stroke: '#8DB5C9', stroke_width: 1.6 })), // crack
 };
 module.exports = { FONT, T, st, pill, panel, bar, icon, bubble, popText, block, EQ };

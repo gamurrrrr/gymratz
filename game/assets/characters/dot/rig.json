@@ -1,0 +1,93 @@
+{
+  "height": 0.8,
+  "parts": [
+    {
+      "name": "hair_back",
+      "origin": [
+        -22,
+        -126
+      ],
+      "pivot": [
+        0,
+        -60
+      ]
+    },
+    {
+      "name": "leg_l",
+      "origin": [
+        -29,
+        -44
+      ],
+      "pivot": [
+        -8.5,
+        -32
+      ]
+    },
+    {
+      "name": "leg_r",
+      "origin": [
+        -10,
+        -44
+      ],
+      "pivot": [
+        8.5,
+        -32
+      ]
+    },
+    {
+      "name": "body",
+      "origin": [
+        -29,
+        -72
+      ],
+      "pivot": [
+        0,
+        -36
+      ]
+    },
+    {
+      "name": "arm_l",
+      "origin": [
+        -33,
+        -68
+      ],
+      "pivot": [
+        -12,
+        -56
+      ]
+    },
+    {
+      "name": "arm_r",
+      "origin": [
+        -3,
+        -68
+      ],
+      "pivot": [
+        12,
+        -56
+      ]
+    },
+    {
+      "name": "extras",
+      "origin": [
+        -28,
+        -52
+      ],
+      "pivot": [
+        0,
+        -36
+      ]
+    },
+    {
+      "name": "head",
+      "origin": [
+        -40,
+        -120
+      ],
+      "pivot": [
+        0,
+        -60
+      ]
+    }
+  ]
+}
