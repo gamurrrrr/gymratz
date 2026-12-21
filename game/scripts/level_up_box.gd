@@ -50,6 +50,10 @@ func _announce_level(level: int) -> void:
 	var free_scoops := GameState.levels.scoop_reward[level - 1]
 	if free_scoops:
 		lines.append("+%d %s of each supplement" % [free_scoops, "scoop" if free_scoops == 1 else "scoops"])
+	if GameState.is_top_level():
+		announce("GRAND RE-OPENING!\n%s" % GameState.gym_level_name(),
+			"You did it! The best gym in town.\nAll the regulars are coming to celebrate,\nand Squeak has turned gold.\n%s\nA second gym is coming in an update!" % "\n".join(lines))
+		return
 	announce("GYM LEVEL %d!\n%s" % [level, GameState.levels.names[level - 1]], "\n".join(lines))
 
 

@@ -37,7 +37,7 @@ func _finish_pr_day(where: Station) -> void:
 		return
 	var balance := GameState.balance
 	Sound.play("level_up")
-	gym.view.shout(member.position, 150, "NEW PR! 180 KG!", Palette.LIME, 28, 2.0)
+	gym.view.shout(member.position, 150, "NEW PR! %s!" % Ui.weight(180), Palette.LIME, 28, 2.0)
 	for fan in gym.members:
 		if fan != member and not fan.going_home:
 			fan.cheer_up_quietly()

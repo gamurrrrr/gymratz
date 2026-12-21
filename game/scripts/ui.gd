@@ -13,6 +13,11 @@ static func label(words: String, font_size: int, color := Palette.INK, outlined 
 	return text
 
 
+## The game counts in kilos. This shows them the way the player chose in Settings.
+static func weight(kilos: int) -> String:
+	return "%d lbs" % roundi(kilos * 2.20462) if Sound.use_pounds else "%d kg" % kilos
+
+
 static func picture(texture: Texture2D, box: Vector2) -> TextureRect:
 	var image := TextureRect.new()
 	image.texture = texture

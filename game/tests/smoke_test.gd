@@ -67,6 +67,9 @@ func _run() -> void:
 	_close_party_box()
 	await _test_boosts(state)
 	_test_levels(state, gym)
+	gym._new_regulars.clear()  # no party guests yet, the next tests need a calm gym
+	gym._extra_visitors = 0
+	gym._next_visitor = INF
 	await _test_squeak(state, gym)
 	await _test_menus(main)
 	await _test_bianca(state, gym, main)
@@ -78,6 +81,7 @@ func _run() -> void:
 	await _test_guide(state, main)
 	await _test_shake_and_gainer(state)
 	_test_milo_and_chad(state, gym)
+	_test_party_and_cookies(state, gym)
 	_test_saving(state, saver)
 
 	# Feedback box
@@ -450,6 +454,32 @@ func _test_milo_and_chad(state: Node, gym: Node2D) -> void:
 	chad.station.leave(chad)
 	gym.members.erase(chad)
 	chad.queue_free()
+
+
+func _test_party_and_cookies(state: Node, gym: Node2D) -> void:
+	var party: Control = get_nodes_in_group("pausing_menus")[2]
+	state.gym_level = 9
+	state.gym_xp = 0
+	state.add_xp(state.xp_needed())
+	_check(party._title.text.begins_with("GRAND RE-OPENING") and gym._new_regulars.size() + gym.members.size() >= 6, "at the top level everyone comes to the party")
+	_check(gym._squeak._picture.texture.resource_path.contains("gold"), "Squeak turns gold")
+	_close_party_box()
+	gym._new_regulars.clear()
+	gym._extra_visitors = 0
+	gym._next_visitor = INF
+	var nana: Node2D = gym.let_in(state.regulars.filter(func(p: Resource) -> bool: return p.id == "dot")[0])
+	state.balance.most_chores = 4
+	state.balance.cookie_chance = 1.0
+	nana.quirk.finished_using(gym.find_station("desk"))
+	_check(gym.chores.back().data.id == "cookies", "Nana Dot brings cookies")
+	gym.chores.back().remove()
+	nana.station.leave(nana)
+	gym.members.erase(nana)
+	nana.queue_free()
+	var sound := root.get_node("Sound")
+	sound.use_pounds = true
+	_check(load("res://scripts/ui.gd").weight(100) == "220 lbs", "weights can be shown in pounds")
+	sound.use_pounds = false
 
 
 func _test_guide(state: Node, main: Node) -> void:

@@ -451,6 +451,9 @@ func debug_info() -> Dictionary:
 
 func _on_level_up(level: int) -> void:
 	_new_regulars.append_array(_regulars_arriving_at(level))
+	if GameState.is_top_level():  # the Grand Re-Opening: all the regulars come to celebrate
+		_new_regulars = GameState.regulars.filter(func(person: MemberData) -> bool: return members.all(func(m: Member) -> bool: return m.data != person))
+		invite_visitors(_new_regulars.size())
 	for item in GameState.equipment:
 		if item.unlock_level == level:
 			_place(item)

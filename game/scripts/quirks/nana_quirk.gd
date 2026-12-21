@@ -2,9 +2,11 @@ class_name NanaQuirk
 extends ProblemQuirk
 ## Do not take Nana Dot's deadlift spot. She stares at whoever is on it, and after
 ## a while they run away. Move them politely first (the "Offer the Spot" minigame).
-## She also slips you a gem now and then.
+## She also slips you a gem now and then, and brings cookies: everyone is happier
+## while the plate is there, and you get a tip for tasting one.
 
 const MACHINE := "platform"
+const COOKIE_SPOT := Vector2(392, 652)  # beside the reception desk
 
 var _tension := 0.0  # 1 means they run
 var _victim: Member
@@ -22,6 +24,11 @@ func _ready() -> void:
 
 
 func finished_using(where: Station) -> void:
+	if where.item.kind == EquipmentData.Kind.CHECK_IN and randf() < GameState.balance.cookie_chance:
+		var cookies := gym.add_chore("cookies", COOKIE_SPOT)
+		if cookies:
+			cookies.seconds_left = GameState.balance.cookie_seconds
+			say("I baked cookies, dears!")
 	if where.item.id == MACHINE:
 		gym.add_chore("chalk", where.item.spots[0] + Vector2(24, 14))
 		if randf() < GameState.balance.gem_tip_chance:
