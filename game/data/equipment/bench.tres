@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/equipment_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/equipment/bench.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = "bench"
+display_name = "Rusty Bench"
+unlock_level = 1
+area = Rect2(50, 250, 100, 54)
+texture = ExtResource("2")
+solid = Rect2(48, 262, 104, 42)

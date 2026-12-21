@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/equipment_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/equipment/rack.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = "rack"
+display_name = "Dumbbell Rack"
+unlock_level = 1
+area = Rect2(160, 152, 130, 32)
+texture = ExtResource("2")
+solid = Rect2(160, 150, 130, 38)

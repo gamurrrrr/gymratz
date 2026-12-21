@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="Balance" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/balance.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+walk_speed = 150.0
+carry_limit = 2
+coin_magnet_radius = 60.0
+member_walk_speed = 75.0
+workout_seconds = 5.0
+visit_gap_seconds = 4.0
+entry_fee = 5
+coins_per_workout = 4
+coin_value = 10
+drop_dumbbell_chance = 0.75
+max_dumbbells_on_floor = 3
+starting_dumbbells = 2
+task_dumbbells = 3
+task_reward = 50

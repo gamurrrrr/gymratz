@@ -1,0 +1,55 @@
+# The "build robot". Each time the code changes, GitHub runs these steps for free:
+# test the game, build the browser version, and (for the main branch) put it online.
+name: Web build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      # Godot is a big download, so keep a copy between runs.
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.local/bin/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ hashFiles('tools/godot_version.txt', 'tools/setup_godot.sh') }}
+
+      - name: Install Godot
+        run: bash tools/setup_godot.sh
+
+      - name: Run the tests
+        run: bash tools/run_tests.sh
+
+      - name: Build the browser game
+        run: bash tools/build_web.sh
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/web
+
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency: github-pages
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

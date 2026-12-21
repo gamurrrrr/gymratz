@@ -1,0 +1,13 @@
+{
+  // This tells GitHub Codespaces how to set up the online computer for this project.
+  "name": "GYM RATS",
+  "image": "mcr.microsoft.com/devcontainers/python:3",
+  // Runs once, when the Codespace is first made: installs the Godot engine.
+  "postCreateCommand": "bash tools/setup_godot.sh",
+  // Runs each time you open it: builds the game and starts it.
+  "postAttachCommand": "bash tools/play.sh",
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": { "label": "Play GYM RATS", "onAutoForward": "notify" }
+  }
+}
