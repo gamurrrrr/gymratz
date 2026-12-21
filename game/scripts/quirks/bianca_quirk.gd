@@ -54,6 +54,7 @@ func helped(won: bool) -> void:
 		_retry_left = GameState.balance.retry_seconds
 		PopText.show_at(member.view, Vector2(0, -128), "One more take!", Color.WHITE, 16, 1.0)
 		return
+	GameState.befriend(member.data)
 	var tip := GameState.pay_for(station.item, GameState.balance.wrap_up_tip)
 	gym.drop_coins(tip, member.position)
 	GameState.happiness = minf(100.0, GameState.happiness + GameState.balance.solved_happiness)

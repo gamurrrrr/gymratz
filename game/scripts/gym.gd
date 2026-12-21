@@ -30,6 +30,7 @@ var _next_visitor := 1.0
 var _extra_visitors := 0  # people coming because of a viral video
 var _problem: Quirk  # only one member problem at a time, so it never gets stressful
 var _drinks_left := 0
+var _squeak: Squeak
 var _calm_left := 0.0  # seconds until the next problem is allowed
 
 
@@ -41,6 +42,7 @@ func _ready() -> void:
 		if GameState.is_open(item):
 			_place(item)
 	_update_locked_boxes()
+	_let_squeak_in()
 
 	player.position = Vector2(225, 340)
 	player.view.follow(player)
@@ -54,6 +56,8 @@ func _ready() -> void:
 	_drinks_left = GameState.balance.drinks_per_refill[0]
 	GameState.leveled_up.connect(_on_level_up)
 	GameState.upgraded.connect(_on_upgraded)
+	GameState.closer_friends.connect(func(person: MemberData, present: int) -> void:
+		view.shout(player.position, 140, "%s likes you more! +%d gems" % [person.display_name, present], Palette.HOT_PINK, 18, 1.5))
 	GameState.boost_started.connect(func(supplement: SupplementData) -> void:
 		view.shout(player.position, 112, supplement.cheer, Palette.LIME, 20, 0.6))
 
@@ -127,7 +131,7 @@ func _pick_look(who: MemberData) -> String:
 func _on_member_finished(station: Station, member: Member) -> void:
 	var item := station.item
 	if item.pay:
-		drop_coins(GameState.pay_for(item, member.data.pay_bonus), member.position)
+		drop_coins(GameState.pay_for(item, GameState.pay_bonus_of(member.data)), member.position)
 	if item.kind == EquipmentData.Kind.WORKOUT:
 		member.workouts_left -= 1
 		if item.id == "rack" and randf() < GameState.value_of("rack"):
@@ -208,6 +212,14 @@ func _station_of_kind(kind: EquipmentData.Kind) -> Station:
 		if station.item.kind == kind:
 			return station
 	return null
+
+
+func _let_squeak_in() -> void:
+	if _squeak == null and GameState.gym_level >= GameState.balance.squeak_from_level:
+		_squeak = Squeak.new()
+		_squeak.gym = self
+		_squeak.paths = _paths
+		_bring_in(_squeak, _squeak.view)
 
 
 func _regulars_arriving_at(level: int) -> Array[MemberData]:
@@ -416,6 +428,7 @@ func _on_level_up(level: int) -> void:
 			if item.solid.grow(12.0).has_point(player.position):  # don't trap the player inside
 				player.position = Vector2(item.solid.get_center().x, item.solid.end.y + 16.0)
 	_update_locked_boxes()
+	_let_squeak_in()
 	for member in members:
 		member.find_new_path()
 

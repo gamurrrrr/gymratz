@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/upgrade_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/squeak.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = "squeak"
+display_name = "Squeak's Tiny Shoes"
+first_level = 0
+costs = PackedInt32Array(3000, 14000)
+needs_gym_level = PackedInt32Array(4, 6)
+xp = PackedInt32Array(10, 15)
+perks = PackedStringArray("Squeak runs 40% faster", "Squeak also bins banana peels")
+values = PackedFloat32Array(65, 90, 115)
+icon = ExtResource("2")

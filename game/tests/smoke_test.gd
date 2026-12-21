@@ -63,6 +63,7 @@ func _run() -> void:
 	_close_party_box()
 	await _test_boosts(state)
 	_test_levels(state, gym)
+	await _test_squeak(state, gym)
 	await _test_menus(main)
 	await _test_bianca(state, gym, main)
 	_test_saving(state, saver)
@@ -233,6 +234,24 @@ func _test_levels(state: Node, gym: Node2D) -> void:
 			for i in state.balance.longest_queue:
 				places.append(station.item.queue_start + station.item.queue_step * i)
 		_check(places.all(func(place: Vector2) -> bool: return not gym._paths.is_blocked(place)), "members can stand everywhere at %s" % station.item.id)
+
+
+func _test_squeak(state: Node, gym: Node2D) -> void:
+	paused = false
+	gym.player.position = Vector2(400, 700)
+	await _frames(2)
+	_check(gym._squeak != null, "Squeak has moved in")
+	state.coins = 0
+	state.coins_on_floor = 0
+	for old: Node in get_nodes_in_group("coins"):
+		old.free()
+	await _frames(60 * 8)  # let him hand in what he already had
+	state.coins = 0
+	state.coins_on_floor = 0
+	gym.spawn_coin(25, Vector2(225, 350))
+	await _frames(60 * 14)
+	_check(state.coins == 25 and state.coins_on_floor == 0, "Squeak collects coins and hands them in")
+	paused = true
 
 
 func _test_menus(main: Node) -> void:

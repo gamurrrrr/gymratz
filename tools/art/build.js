@@ -33,7 +33,19 @@ const shaker = el('path', { d: 'M-11,-8 L11,-8 L8,17 Q8,19 5,19 L-5,19 Q-8,19 -8
   + el('path', { d: 'M-9.2,3 L9.2,3 L7.4,16 Q7,17.5 5,17.5 L-5,17.5 Q-7,17.5 -7.4,16Z', fill: P.hotpink })
   + el('rect', { x: -13, y: -15, width: 26, height: 9, rx: 3, fill: P.purple, ...st(2.8) }) + el('rect', { x: -3, y: -21, width: 11, height: 7, rx: 2.5, fill: P.yellow, ...st(2.4) });
 
+// Squeak the gym rat, helper and mascot. Drawn big and shrunk down.
+function squeak() {
+  const fur = '#B8B3D6', pink = '#FF9BC9', tail = 'M30,46 Q74,50 66,14 Q60,-8 78,-14';
+  const ears = [-34, 34].map(x => el('circle', { cx: x, cy: -38, r: 22, fill: fur, ...st(7) }) + el('circle', { cx: x, cy: -38, r: 12, fill: pink })).join('');
+  const eyes = [-14, 14].map(x => el('ellipse', { cx: x, cy: -4, rx: 6, ry: 8, fill: INK }) + el('circle', { cx: x + 2, cy: -7, r: 2.6, fill: '#fff' })).join('');
+  return tr(0, -22, 0.42, el('path', { d: tail, fill: 'none', stroke: INK, stroke_width: 16, stroke_linecap: 'round' }) + el('path', { d: tail, fill: 'none', stroke: pink, stroke_width: 7, stroke_linecap: 'round' })
+    + [-18, 18].map(x => el('ellipse', { cx: x, cy: 52, rx: 13, ry: 8, fill: pink, ...st(6) })).join('') + el('ellipse', { cx: 0, cy: 28, rx: 34, ry: 28, fill: fur, ...st(7) }) + el('ellipse', { cx: 0, cy: 34, rx: 19, ry: 17, fill: '#E9E5FA' }) + ears
+    + el('path', { d: 'M-38,-4 Q-40,-44 0,-44 Q40,-44 38,-4 Q30,24 0,28 Q-30,24 -38,-4Z', fill: fur, ...st(7) }) + el('path', { d: 'M-37,-24 Q0,-40 37,-24 L36,-12 Q0,-28 -36,-12Z', fill: P.red, ...st(5) }) + eyes
+    + el('ellipse', { cx: 0, cy: 10, rx: 8, ry: 6, fill: pink, ...st(4) }) + el('rect', { x: -6, y: 16, width: 12, height: 9, rx: 2, fill: '#fff', ...st(3.5) }));
+}
+
 const ICONS = {
+  squeak: squeak(), cards: icon.cards(0, 0, 1.2),
   up: icon.up(0, 0, 1, '#FFFFFF'), person: icon.person(0, 0, 11), heart: icon.heart(0, 0, 10), check: icon.check(0, 0, 11),
   barbell: barbell(0, 0, 66, 1, P.hotpink), shaker, ringlight: ringlight(0, 0, 0.8),
   pre_workout: tub(P.sky, icon.bolt(0, 4, 0.62)), creatine: tub(P.orange, icon.coin(0, 4, 7)),
@@ -90,7 +102,7 @@ const FIXED_BOX = { portrait: [-30, -30, 60, 60] }; // hidden (clipped) drawing 
     return [box[0], box[1]];
   }
 
-  for (const [name, svg] of Object.entries(ICONS)) await save(svg, path.join(OUT, 'icons', name + '.png'), { fixed: FIXED_BOX[name] });
+  for (const [name, svg] of Object.entries(ICONS)) await save(svg, path.join(OUT, 'icons', name + '.png'), { fixed: FIXED_BOX[name], puffy: name === 'squeak' });
   for (const id of RIGS) {
     const dir = path.join(OUT, 'characters', id), parts = [];
     for (const p of charParts(CAST[id])) parts.push({ name: p.name, origin: await save(p.svg, path.join(dir, p.name + '.png'), { pad: LIMB_PAD, puffy: true }), pivot: p.pivot });

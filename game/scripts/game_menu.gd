@@ -100,8 +100,9 @@ func build_list() -> void:
 	pass
 
 
-## A white card with a picture, a name, some small print and room for a button.
-func add_card(image: Texture2D, title: String, small_print: String, button: Button) -> void:
+## A white card with a picture, a name, some small print and room for a button
+## (or something else on the right).
+func add_card(image: Texture2D, title: String, small_print: String, button: Control) -> Control:
 	var card := Ui.panel(Color.WHITE, 18, 10)
 	var row := Ui.row(10)
 	row.add_child(Ui.picture(image, Vector2(64, 56)))
@@ -116,6 +117,7 @@ func add_card(image: Texture2D, title: String, small_print: String, button: Butt
 	row.add_child(button)
 	card.add_child(row)
 	list.add_child(card)
+	return card
 
 
 func _wrapped(words: String, font_size: int, color: Color) -> Label:

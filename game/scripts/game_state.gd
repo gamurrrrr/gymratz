@@ -7,6 +7,7 @@ signal changed
 signal task_completed(reward: int)
 signal upgraded(item: UpgradeData)
 signal leveled_up(level: int)
+signal closer_friends(person: MemberData, gem_present: int)
 signal boost_started(supplement: SupplementData)
 
 const DATA := "res://data/"
@@ -90,8 +91,27 @@ func pay_for(item: EquipmentData, member_bonus := 1.0) -> int:
 
 ## You helped a regular out. It counts towards your friendship.
 func befriend(person: MemberData) -> void:
+	var hearts_before := hearts(person)
 	friendship[person.id] = helps_for(person.id) + 1
+	if hearts(person) > hearts_before:
+		var present := balance.heart_gems[hearts_before - 1]
+		gems += present
+		closer_friends.emit(person, present)
 	changed.emit()
+
+
+## From 1 (you have met) to 4 (best gym buddies).
+func hearts(person: MemberData) -> int:
+	var count := 1
+	for needed in balance.hearts_need:
+		if helps_for(person.id) >= needed:
+			count += 1
+	return count
+
+
+## Friends pay more than strangers.
+func pay_bonus_of(person: MemberData) -> float:
+	return person.pay_bonus * (1.0 + balance.heart_pay * (hearts(person) - 1))
 
 
 func helps_for(id: String) -> int:
@@ -211,6 +231,8 @@ func unlocks_at(level: int) -> PackedStringArray:
 	for person in regulars:
 		if person.arrives_at_level == level:
 			news.append("%s joins the gym" % person.display_name)
+	if level == balance.squeak_from_level:
+		news.append("Squeak the helper rat")
 	if level == supplements_level():
 		news.append("The Supps menu")
 	if all_upgrades().any(func(item: UpgradeData) -> bool: return level in item.needs_gym_level):

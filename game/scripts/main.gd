@@ -33,6 +33,10 @@ func _ready() -> void:
 	layer.add_child(wrap_it_up)
 	wrap_it_up.visibility_changed.connect(_joystick.release)
 	_gym.help_offered.connect(wrap_it_up.open)
+	var members := MembersMenu.new()
+	layer.add_child(members)
+	members.visibility_changed.connect(_joystick.release)
+	_hud.members_pressed.connect(members.open)
 	_hud.upgrades_pressed.connect(upgrades.open)
 	_hud.supps_pressed.connect(supps.open)
 

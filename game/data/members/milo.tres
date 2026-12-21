@@ -13,3 +13,5 @@ favourite = "treadmill"
 hello = "Is this... the gym?"
 patience_seconds = 35.0
 quirk = ExtResource("2")
+bio = "First day at the gym. Every machine is a mystery."
+habit = "Gets confused and needs a hand."
