@@ -12,6 +12,7 @@ Only use free tools. Gamu plays in a browser or GitHub Codespaces and has no And
 - `node tools/art/build.js` redraws the people and icons from code (needs Playwright). Don't edit those PNGs by hand
 - `cd tools/art && npm install && node build3d.js` photographs the 3D room and machines (`models.js`) into
   `game/assets/gym/`. Same rule: change the model, not the PNG
+- `python3 tools/sound/make_sounds.py` makes every sound and both music tracks from code. Play one with `Sound.play("tap")`
 
 ## Rules
 - The game design document is the rule book. When the game and the document disagree, fix one of them.
@@ -32,6 +33,10 @@ Only use free tools. Gamu plays in a browser or GitHub Codespaces and has no And
 - This repository is public. Never commit keys, passwords or private plans.
 
 - A regular's special behaviour is one small script in `game/scripts/quirks/`, linked from their file in `game/data/members/`.
+- Regulars who cause a problem that opens a mini-moment build on `quirks/problem_quirk.gd` and `mini_moment.gd`.
+- Mess and repairs are a `Chore` in the gym plus a file in `game/data/chores/`. Daily tasks are files in `game/data/daily_tasks/`,
+  counted by `GameState.count_for_tasks`.
+- What the player can wear is `WARDROBE` in `tools/art/cast.js` plus a file with the same id in `game/data/looks/`.
 - Minigames share `TimingMeter` (the moving marker and green zone) and only draw it differently.
 
 ## "Check the feedback inbox"

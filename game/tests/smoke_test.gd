@@ -71,6 +71,7 @@ func _run() -> void:
 	await _test_bench_press(state)
 	_test_sound()
 	_test_today(state, saver)
+	_test_looks(state, gym)
 	_test_saving(state, saver)
 
 	# Feedback box
@@ -375,6 +376,31 @@ func _test_today(state: Node, saver: Node) -> void:
 	saver.save()
 	saver.load_game()
 	_check(saver.seconds_away < 5.0, "the save remembers when you left")
+
+
+func _test_looks(state: Node, gym: Node2D) -> void:
+	var by_id := {}
+	for item: Resource in state.looks:
+		by_id[item.id] = item
+	for skin: Resource in state.looks.filter(func(i: Resource) -> bool: return i.kind == 0):
+		for outfit: Resource in state.looks.filter(func(i: Resource) -> bool: return i.kind == 2):
+			for part in ["body", "arm_l", "leg_r"]:
+				if not ResourceLoader.exists("res://assets/wardrobe/%s/%s_%s.png" % [outfit.id, skin.id, part]):
+					_check(false, "there is a picture of %s in %s" % [outfit.id, skin.id])
+	state.friendship = {}
+	state.wear(by_id["red_tank"])
+	_check(state.look[2] == "rat_tee", "you can't wear what you don't have")
+	state.friendship = {"chad": 25}
+	state.wear(by_id["red_tank"])
+	_check(state.look[2] == "red_tank" and gym.player._rig._parts["body"].texture.resource_path.contains("red_tank"), "Chad's best friend can wear his tank top")
+	state.coins = 1500
+	state.buy_look(by_id["red_cap"])
+	state.buy_look(by_id["red_cap"])
+	_check(state.coins == 0 and state.look[1] == "red_cap", "buying a cap costs coins once, and you wear it")
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(state.to_save()))
+	state.reset()
+	state.from_save(saved)
+	_check(state.look == ["caramel", "red_cap", "red_tank"], "your look is saved")
 
 
 func _test_sound() -> void:

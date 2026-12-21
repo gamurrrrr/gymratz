@@ -5,7 +5,7 @@ const P = {
   green: '#34D399', mint: '#5EE6C0', teal: '#14C2B4', sky: '#4CC9F0', blue: '#3A86FF', navy: '#34408F',
   lilac: '#B79CFF', purple: '#8B5CF6', pink: '#FF9BC9', hotpink: '#FF4FA3', grey: '#A3ABBF', black: '#3D3352',
   white: '#FFFFFF', cream: '#FFF4E0', brown: '#A0643C',
-  skinL: '#FFD1AC', skinP: '#FFE3D3', skinM: '#C98B5E', skinD: '#8A5434', skinE: '#F6CDA2', skinF: '#FFDCC4', skinT: '#D9A066',
+  skinL: '#FFD1AC', skinP: '#FFE3D3', skinM: '#C98B5E', skinD: '#8A5434', skinE: '#F6CDA2', skinF: '#FFDCC4', skinT: '#D9A066', skinB: '#5E3A28',
   blond: '#FFCF4A', hairBlack: '#2D2238', hairDark: '#3B2A26', hairBrown: '#6B4330', ginger: '#FF7A2F',
 };
 const INK = P.ink, SW = 3;

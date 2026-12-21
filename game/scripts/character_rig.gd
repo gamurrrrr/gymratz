@@ -5,26 +5,62 @@ extends Node2D
 
 enum Pose { IDLE, WALK, LIFT, FLEX, SQUAT, DEADLIFT, PRESS }
 
+const WARDROBE := "res://assets/wardrobe/"
 const ART_SCALE := 1.0 / 3.0  # pictures are saved 3x bigger to stay sharp
 
 var pose := Pose.IDLE
 var press_height := 0.0  # for PRESS: 0 is on the chest, 1 is all the way up
+static var _wardrobe := {}  # where each piece of the player goes
 var _parts := {}
 var _home := {}
 var _time := 0.0
 var _prop := Sprite2D.new()  # what they hold, like a barbell
 
 
+## Use "you" for the player, who wears what they picked on the Your Look page.
 static func create(character_id: String, size := 0.6) -> CharacterRig:
 	var rig := CharacterRig.new()
-	rig._load_parts(character_id, size)
+	if character_id == "you":
+		rig.dress(GameState.look, size)
+		GameState.look_changed.connect(rig._change_clothes.bind(size))
+	else:
+		var folder := "res://assets/characters/%s/" % character_id
+		var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(folder + "rig.json"))
+		for part: Dictionary in data.parts:
+			part.picture = folder + part.name + ".png"
+		rig._build(data.parts, size * float(data.height))
 	return rig
 
 
-func _load_parts(character_id: String, size: float) -> void:
-	var folder := "res://assets/characters/%s/" % character_id
-	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(folder + "rig.json"))
-	scale = Vector2.ONE * size * float(data.height)
+func _change_clothes(size: float) -> void:
+	dress(GameState.look, size)
+
+
+## Puts on a skin tone, hairstyle and outfit (in that order, see LookData.Kind).
+func dress(look: Array[String], size: float) -> void:
+	if _wardrobe.is_empty():
+		_wardrobe = JSON.parse_string(FileAccess.get_file_as_string(WARDROBE + "layout.json"))
+	var files := {"hair_back": "hair_back/" + look[1]}
+	for part in ["leg_l", "leg_r", "body", "arm_l", "arm_r", "extras"]:
+		files[part] = "%s/%s_%s" % [look[2], look[0], part]
+	files["head"] = "head/" + look[0]
+	files["hair"] = "hair/" + look[1]
+	var parts := []
+	for part: String in files:
+		if _wardrobe.has(files[part]):  # not every hairstyle has a back, for example
+			parts.append({"name": part, "picture": WARDROBE + files[part] + ".png", "pivot": _wardrobe[files[part]].pivot, "origin": _wardrobe[files[part]].origin})
+	_build(parts, size)
+
+
+# Parts are listed from back to front.
+func _build(parts: Array, size: float) -> void:
+	for old in get_children():
+		remove_child(old)
+		if old != _prop:
+			old.queue_free()
+	_parts.clear()
+	_home.clear()
+	scale = Vector2.ONE * size
 
 	var shadow := Sprite2D.new()
 	shadow.texture = preload("res://assets/icons/shadow.png")
@@ -32,14 +68,15 @@ func _load_parts(character_id: String, size: float) -> void:
 	add_child(shadow)
 
 	_prop.scale = Vector2.ONE * ART_SCALE
-	_prop.hide()
-	for part: Dictionary in data.parts:
+	if _prop.texture == null:
+		_prop.hide()
+	for part: Dictionary in parts:
 		if part.name == "head":
 			add_child(_prop)  # in front of the body, but behind the face
 		var pivot := Vector2(part.pivot[0], part.pivot[1])
 		var origin := Vector2(part.origin[0], part.origin[1])
 		var sprite := Sprite2D.new()
-		sprite.texture = load(folder + part.name + ".png")
+		sprite.texture = load(part.picture)
 		sprite.centered = false
 		sprite.scale = Vector2.ONE * ART_SCALE
 		sprite.position = pivot
@@ -101,6 +138,7 @@ func _process(delta: float) -> void:
 	_set_part("body", Vector2(0, hips), 0.0)
 	_set_part("extras", Vector2(0, hips), 0.0)
 	_set_part("head", Vector2(0, bob + crouch), step * 0.04)
+	_set_part("hair", Vector2(0, bob + crouch), step * 0.04)
 	_set_part("hair_back", Vector2(0, bob + crouch), step * 0.04)
 	_set_part("arm_l", Vector2(0, hips), left_arm)
 	_set_part("arm_r", Vector2(0, hips), right_arm)

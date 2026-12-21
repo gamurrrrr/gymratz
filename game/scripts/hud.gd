@@ -9,6 +9,7 @@ signal members_pressed
 signal bench_pressed
 signal settings_pressed
 signal today_pressed
+signal look_pressed
 
 const BUTTON_SIZE := Vector2(64, 60)
 
@@ -38,7 +39,10 @@ var _boosts := Ui.column(4)
 
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
-	_put(Ui.icon("portrait", 60), Vector2(8, 6))
+	var portrait := Portrait.new()
+	portrait.pressed.connect(look_pressed.emit)
+	_put(portrait, Vector2(8, 6), Vector2(60, 60))
+	_put(Ui.icon("shirt", 28), Vector2(1, 42))
 	_put(Ui.label("The Rat Shack", 16, Color.WHITE, true), Vector2(74, 4))
 	_put(_level_name, Vector2(74, 25))
 	_put(_xp_bar, Vector2(74, 45), Vector2(138, 13))

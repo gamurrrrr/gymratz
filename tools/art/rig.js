@@ -61,7 +61,7 @@ function charParts(spec) {
     let s = el('rect', { x: -5, y: -64, width: 10, height: 8, fill: skin, stroke: INK, stroke_width: 2.4 })
       + [-22, 22].map(x => el('circle', { cx: x, cy: -76, r: 5, fill: skin, stroke: INK, stroke_width: SW })).join('')
       + el('circle', { cx: 0, cy: -79, r: 23, fill: skin, stroke: INK, stroke_width: SW })
-      + face(spec) + hair(spec, 'front');
+      + face(spec) + (spec.looseHair ? '' : hair(spec, 'front'));
     for (const a of ['glasses', 'shades', 'headphones']) if (has(a)) s += accessory(spec, a, 'stand', sh);
     return s;
   };
@@ -78,6 +78,7 @@ function charParts(spec) {
     { name: 'arm_r', svg: drawArm(1), pivot: shoulder(1) },
     { name: 'extras', svg: extras, pivot: [0, -36] },
     { name: 'head', svg: drawHead(), pivot: [0, -60] },
+    { name: 'hair', svg: spec.looseHair ? hair(spec, 'front') : '', pivot: [0, -60] },  // the player can swap hairstyles
   ].filter(p => p.svg);
 }
 module.exports = { charParts };

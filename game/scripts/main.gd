@@ -54,6 +54,10 @@ func _ready() -> void:
 	layer.add_child(today)
 	today.visibility_changed.connect(_joystick.release)
 	_hud.today_pressed.connect(today.open)
+	var look := LookMenu.new()
+	layer.add_child(look)
+	look.visibility_changed.connect(_joystick.release)
+	_hud.look_pressed.connect(look.open)
 	_hud.upgrades_pressed.connect(upgrades.open)
 	_hud.supps_pressed.connect(supps.open)
 
