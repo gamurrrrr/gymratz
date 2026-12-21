@@ -6,6 +6,7 @@ extends Control
 signal upgrades_pressed
 signal supps_pressed
 signal members_pressed
+signal bench_pressed
 
 const BUTTON_SIZE := Vector2(64, 60)
 
@@ -24,6 +25,8 @@ var _task_bar := Ui.bar(Palette.YELLOW)
 var _bottom := Control.new()  # moves so it hugs the bottom of tall screens
 var _upgrade_badge: PanelContainer
 var _upgrade_count := Ui.label("", 12, Color.WHITE)
+var _bench_label: Label
+var _bench_icon: TextureRect
 var _supps_label: Label
 var _supps_icon: TextureRect
 var _boosts := Ui.column(4)
@@ -97,6 +100,9 @@ func _refresh() -> void:
 	var affordable := GameState.all_upgrades().filter(GameState.can_buy).size()
 	_upgrade_badge.visible = affordable > 0
 	_upgrade_count.text = str(affordable)
+	var bench_open := GameState.gym_level >= GameState.balance.bench_from_level
+	_bench_label.text = "Bench" if bench_open else "Level %d" % GameState.balance.bench_from_level
+	_bench_icon.texture = load("res://assets/icons/%s.png" % ("barbell" if bench_open else "lock"))
 	var supps_open := GameState.gym_level >= GameState.supplements_level()
 	_supps_label.text = "Supps" if supps_open else "Level %d" % GameState.supplements_level()
 	_supps_icon.texture = load("res://assets/icons/%s.png" % ("shaker" if supps_open else "lock"))
@@ -105,11 +111,16 @@ func _refresh() -> void:
 func _build_bottom() -> void:
 	add_child(_bottom)
 	_bottom.mouse_filter = MOUSE_FILTER_IGNORE
-	_menu_button(Vector2(117, -84), "up", "Upgrade", Palette.GREEN, upgrades_pressed.emit)
-	var supps := _menu_button(Vector2(269, -84), "shaker", "Supps", Palette.HOT_PINK, func() -> void:
+	_menu_button(Vector2(79, -84), "up", "Upgrade", Palette.GREEN, upgrades_pressed.emit)
+	var supps := _menu_button(Vector2(307, -84), "shaker", "Supps", Palette.HOT_PINK, func() -> void:
 		if GameState.gym_level >= GameState.supplements_level():
 			supps_pressed.emit())
-	_menu_button(Vector2(193, -84), "cards", "Members", Palette.SKY, members_pressed.emit)
+	_menu_button(Vector2(155, -84), "cards", "Members", Palette.SKY, members_pressed.emit)
+	var bench := _menu_button(Vector2(231, -84), "barbell", "Bench", Palette.ORANGE, func() -> void:
+		if GameState.gym_level >= GameState.balance.bench_from_level:
+			bench_pressed.emit())
+	_bench_icon = bench[0]
+	_bench_label = bench[1]
 	_supps_icon = supps[0]
 	_supps_label = supps[1]
 
@@ -117,7 +128,7 @@ func _build_bottom() -> void:
 	_upgrade_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_upgrade_count.custom_minimum_size.x = 16
 	_upgrade_badge.add_child(_upgrade_count)
-	_upgrade_badge.position = Vector2(165, -94)
+	_upgrade_badge.position = Vector2(127, -94)
 	_bottom.add_child(_upgrade_badge)
 
 	_boosts.position = Vector2(8, -96)

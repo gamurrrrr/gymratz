@@ -3,11 +3,12 @@ extends Node2D
 ## A paper puppet. It loads a character's separate pieces (head, arms, legs...)
 ## and wiggles them. Every person in the gym uses this same script.
 
-enum Pose { IDLE, WALK, LIFT, FLEX, SQUAT, DEADLIFT }
+enum Pose { IDLE, WALK, LIFT, FLEX, SQUAT, DEADLIFT, PRESS }
 
 const ART_SCALE := 1.0 / 3.0  # pictures are saved 3x bigger to stay sharp
 
 var pose := Pose.IDLE
+var press_height := 0.0  # for PRESS: 0 is on the chest, 1 is all the way up
 var _parts := {}
 var _home := {}
 var _time := 0.0
@@ -85,6 +86,9 @@ func _process(delta: float) -> void:
 			left_arm = 2.4
 			right_arm = -left_arm
 			_prop.position = Vector2(0, -62 + crouch)
+		Pose.PRESS:  # lying on the bench, seen from above
+			left_arm = lerpf(1.7, 2.3, press_height) + effort * 0.04
+			right_arm = -left_arm
 		Pose.DEADLIFT:
 			crouch = (effort + 1.0) * 5.0
 			_prop.position = Vector2(0, -34 + crouch * 2.4)

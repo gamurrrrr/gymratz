@@ -39,6 +39,11 @@ func _ready() -> void:
 	layer.add_child(members)
 	members.visibility_changed.connect(_joystick.release)
 	_hud.members_pressed.connect(members.open)
+	var bench := BenchPress.new()
+	bench.gym = _gym
+	layer.add_child(bench)
+	bench.visibility_changed.connect(_joystick.release)
+	_hud.bench_pressed.connect(bench.open)
 	_hud.upgrades_pressed.connect(upgrades.open)
 	_hud.supps_pressed.connect(supps.open)
 

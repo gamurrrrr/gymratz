@@ -16,6 +16,8 @@ var goal_text := ""
 var hit_texts := PackedStringArray()  # one for each hit
 var miss_text := ""
 var lost_text := ""
+var speed_up := 1.2  # how much faster it gets after each hit
+var zone_shrink := 0.88
 var frame_color := Palette.LILAC
 
 var meter := TimingMeter.new()
@@ -74,7 +76,7 @@ func _ready() -> void:
 	_column.add_child(later)
 
 
-func open(problem: Quirk) -> void:
+func open(problem: Quirk = null) -> void:
 	if visible:
 		return
 	_problem = problem
@@ -117,8 +119,8 @@ func tap() -> void:
 		hits += 1
 		_message.text = hit_texts[hits - 1]
 		on_hit()
-		meter.speed *= 1.2
-		meter.zone_size *= 0.88
+		meter.speed *= speed_up
+		meter.zone_size *= zone_shrink
 		meter.move_zone()
 	else:
 		misses += 1
@@ -136,6 +138,11 @@ func _close(won: bool) -> void:
 	_over = true
 	hide()
 	GameMenu.unpause_if_done(get_tree())
+	on_closed(won)
+
+
+## What winning or losing means. For most of these, a member's problem.
+func on_closed(won: bool) -> void:
 	_problem.helped(won)
 
 
