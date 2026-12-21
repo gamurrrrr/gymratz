@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EquipmentData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
 
 [ext_resource type="Script" path="res://scripts/equipment_data.gd" id="1"]
 
@@ -6,6 +6,19 @@
 script = ExtResource("1")
 id = "treadmill"
 display_name = "Treadmills"
+level_names = PackedStringArray("Squeaky Treadmills", "Smooth Treadmills", "Fast Treadmills", "Pro Treadmills")
 unlock_level = 4
+solid = Rect2(322, 206, 92, 26)
+costs = PackedInt32Array(3800, 10500, 72000)
+needs_gym_level = PackedInt32Array(4, 5, 8)
+xp = PackedInt32Array(10, 20, 40)
+perks = PackedStringArray("+2 members in the gym", "+2 members in the gym", "+2 members in the gym")
+pay = PackedInt32Array(35, 50, 75, 115)
+seconds = PackedFloat32Array(8, 8, 8, 8)
+values = PackedFloat32Array(0, 2, 4, 6)
+spots = PackedVector2Array(343, 292, 393, 292)
+slots = PackedInt32Array(2, 2, 2, 2)
+queue_start = Vector2(300, 262)
+queue_step = Vector2(0, 25)
+pose = 1
 area = Rect2(322, 216, 90, 96)
-is_flat = true

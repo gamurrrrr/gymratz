@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MemberData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/member_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "dot"
+display_name = "Nana Dot"
+arrives_at_level = 5
+looks = PackedStringArray("dot")
+favourite = "platform"
+hello = "Hello, dear!"
+patience_seconds = 30.0
+pay_bonus = 1.5

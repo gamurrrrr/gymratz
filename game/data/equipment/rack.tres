@@ -1,13 +1,25 @@
-[gd_resource type="Resource" script_class="EquipmentData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
 
 [ext_resource type="Script" path="res://scripts/equipment_data.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/equipment/rack.png" id="2"]
 
 [resource]
 script = ExtResource("1")
 id = "rack"
 display_name = "Dumbbell Rack"
+level_names = PackedStringArray("Wobbly Rack", "Tidy Rack", "Big Rack", "Pro Rack")
 unlock_level = 1
-area = Rect2(160, 152, 130, 32)
-texture = ExtResource("2")
 solid = Rect2(160, 150, 130, 38)
+costs = PackedInt32Array(550, 4200, 46000)
+needs_gym_level = PackedInt32Array(2, 4, 7)
+xp = PackedInt32Array(10, 20, 40)
+perks = PackedStringArray("Members drop fewer dumbbells", "Room for 3 people", "Hardly any mess")
+pay = PackedInt32Array(12, 18, 27, 42)
+seconds = PackedFloat32Array(5, 5, 5, 5)
+values = PackedFloat32Array(0.6, 0.4, 0.3, 0.12)
+spots = PackedVector2Array(195, 210, 255, 210, 225, 216)
+slots = PackedInt32Array(2, 2, 3, 3)
+queue_start = Vector2(225, 250)
+queue_step = Vector2(0, 25)
+pose = 2
+prop = "dumbbell"
+area = Rect2(160, 152, 130, 32)

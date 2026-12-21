@@ -11,17 +11,23 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var state := root.get_node("GameState")
+	var saver := root.get_node("SaveGame")
+	saver.path = "user://smoke_test_save.json"  # never touch a real save
+	saver.erase()
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await physics_frame
 	var gym: Node2D = get_nodes_in_group("debug_info")[0]
 	var player: Node2D = gym.player
+	gym._next_visitor = INF  # keep visitors out until we want them
 
 	# Walking, and being stopped by solid equipment
 	var start: Vector2 = player.position
 	player.joystick.direction = Vector2.UP
 	await _frames(20)
-	_check(player.position.y < start.y - 20, "the joystick moves the player")
+	var moved: Vector2 = Iso.to_screen(player.position) - Iso.to_screen(start)
+	_check(moved.y < -10 and absf(moved.x) < 1.0, "pushing the joystick up moves the player straight up the screen")
+	player.joystick.direction = Iso.to_screen(Vector2.UP).normalized()  # towards the back wall
 	player.position = Vector2(100, 340)
 	await _frames(90)
 	_check(player.position.y > 304, "the bench blocks the player")
@@ -29,6 +35,7 @@ func _run() -> void:
 
 	# Coins
 	player.position = Vector2(225, 420)
+	state.coins = 0
 	gym.spawn_coin(10, player.position)
 	await _frames(90)
 	_check(state.coins == 10, "walking near a coin collects it")
@@ -50,6 +57,15 @@ func _run() -> void:
 	await _frames(3)
 	_check(state.coins >= 60 and state.task_progress == 0, "finishing the task pays the reward")
 
+	await _test_members(state, gym)
+	_test_upgrades(state, gym)
+	_close_party_box()
+	await _test_boosts(state)
+	_test_levels(state, gym)
+	await _test_menus(main)
+	await _test_bianca(state, gym, main)
+	_test_saving(state, saver)
+
 	# Feedback box
 	# (Loaded here, not named at the top, because the autoloads must exist first.)
 	var sender: GDScript = load("res://scripts/debug/report_sender.gd")
@@ -68,8 +84,218 @@ func _run() -> void:
 	feedback.close()
 	_check(not paused, "closing the box continues the game")
 
+	saver.erase()
 	print("SMOKE TEST %s" % ("PASSED" if _failures == 0 else "FAILED (%d problems)" % _failures))
 	quit(1 if _failures else 0)
+
+
+func _test_members(state: Node, gym: Node2D) -> void:
+	var visitors: Array = []
+	for i in 4:
+		visitors.append(gym.let_in(state.walk_in))
+	var desk: RefCounted = visitors[0].station
+	_check(desk.is_using(visitors[0]) and desk.queue.size() == 3, "one member checks in while the others queue")
+	var bench: RefCounted = gym.stations.filter(func(s: RefCounted) -> bool: return s.item.id == "bench")[0]
+	for visitor: Node2D in visitors.slice(0, 2):
+		desk.leave(visitor)
+		bench.join(visitor)
+	_check(bench.queue == [visitors[1]], "the bench holds one person, and the next one waits")
+	bench.leave(visitors[0])
+	_check(bench.is_using(visitors[1]) and bench.queue.is_empty(), "when the bench is free, the next person gets it")
+	visitors[0].go_home()
+
+	# Fill the bench again, and let someone run out of patience
+	if visitors[2].station:
+		visitors[2].station.leave(visitors[2])
+	bench.join(visitors[2])
+	visitors[2].position = bench.item.queue_start
+	await _frames(5)
+	visitors[2]._patience = 0.001
+	visitors[1]._time_left = 100.0
+	var before: float = state.happiness
+	await _frames(10)
+	_check(visitors[2].going_home and state.happiness < before - 3.0, "someone who waits too long walks out unhappy")
+
+	state.coins_on_floor = 0
+	visitors[1].position = bench.item.spots[0]
+	await _frames(5)
+	visitors[1]._time_left = 0.0
+	await _frames(5)
+	_check(state.coins_on_floor >= bench.item.pay[0], "a finished workout drops coins")
+
+	Engine.time_scale = 4.0
+	await _frames(60 * 40)
+	Engine.time_scale = 1.0
+	_check(gym.members.is_empty(), "everybody goes home in the end")
+
+
+func _test_upgrades(state: Node, gym: Node2D) -> void:
+	var bench: Resource = state.equipment.filter(func(item: Resource) -> bool: return item.id == "bench")[0]
+	state.coins = bench.costs[0] - 1
+	_check(not state.buy(bench), "you can't buy what you can't afford")
+	state.coins = bench.costs[0] + 5
+	var old_pay: int = state.pay_for(bench)
+	_check(state.buy(bench) and state.coins == 5, "buying an upgrade spends the coins")
+	_check(state.pay_for(bench) > old_pay, "an upgraded bench pays more")
+	_check(gym.view._machines["bench"]._strips[0].texture == load("res://assets/gym/bench_2_tall1.png"), "an upgraded bench looks different")
+	_check(state.gym_level == 2, "the first upgrade takes the gym to level 2")
+	state.coins = 1_000_000
+	_check(not state.buy(bench), "the next bench upgrade needs a higher gym level")
+
+
+func _test_boosts(state: Node) -> void:
+	var pre: Resource = _supplement(state, "pre_workout")
+	var creatine: Resource = _supplement(state, "creatine")
+	var rack: Resource = state.equipment.filter(func(item: Resource) -> bool: return item.id == "rack")[0]
+	var speed: float = state.walk_speed()
+	var pay: int = state.pay_for(rack)
+	_check(not state.take_scoop(pre), "you can't take a scoop you don't have")
+	state.scoops = {"pre_workout": 20, "creatine": 1}
+	state.take_scoop(pre)
+	state.take_scoop(creatine)
+	_check(is_equal_approx(state.walk_speed(), speed * 1.5), "Pre-Workout makes you 50% faster")
+	_check(state.pay_for(rack) == roundi(rack.pay[0] * 1.3), "Creatine adds 30% coins")
+	for i in 15:
+		state.take_scoop(pre)
+	_check(state.seconds_left(pre) <= state.balance.boost_time_limit and is_equal_approx(state.walk_speed(), speed * 1.5),
+		"more scoops add time, not power, up to the limit")
+	state.boosts = {"pre_workout": 0.05}
+	await _frames(10)
+	_check(is_equal_approx(state.walk_speed(), speed), "the boost ends when the time is up")
+	_check(pay == state.pay_for(rack), "coins go back to normal too")
+
+
+func _test_levels(state: Node, gym: Node2D) -> void:
+	# Buying everything a level offers must always be enough to reach the next one,
+	# or a player could get stuck.
+	var xp_so_far := 0
+	var xp_needed := 0
+	for level in range(1, state.levels.last_level()):
+		for item: Resource in state.all_upgrades():
+			for step in item.costs.size():
+				if item.needs_gym_level[step] == level:
+					xp_so_far += item.xp[step]
+		xp_needed += state.levels.xp_to_next[level - 1]
+		_check(xp_so_far >= xp_needed, "upgrades alone can finish level %d (%d XP, needs %d)" % [level, xp_so_far, xp_needed])
+	for item: Resource in state.all_upgrades():
+		var steps: int = item.costs.size()
+		var equipment: bool = "slots" in item
+		_check(item.needs_gym_level.size() == steps and item.xp.size() == steps and item.perks.size() == steps
+			and (item.values.is_empty() or item.values.size() == steps + 1)
+			and (not equipment or (_has_pictures(item) and item.slots.size() == 4 and item.seconds.size() == 4 and item.pay.size() in [0, 4])),
+			"%s has a number for every level" % item.id)
+
+	while not state.is_top_level():
+		state.add_xp(50)
+	_check(gym.stations.size() == 10, "all 10 machines are open at the top level")
+	_check(state.scoops_of(_supplement(state, "creatine")) > 0, "levelling up gives free scoops")
+	for station: RefCounted in gym.stations:
+		var places: Array = Array(station.item.spots)
+		if station.item.queue_step != Vector2.ZERO:
+			for i in state.balance.longest_queue:
+				places.append(station.item.queue_start + station.item.queue_step * i)
+		_check(places.all(func(place: Vector2) -> bool: return not gym._paths.is_blocked(place)), "members can stand everywhere at %s" % station.item.id)
+
+
+func _test_menus(main: Node) -> void:
+	var menus := get_nodes_in_group("pausing_menus")
+	_check(paused and menus[2].visible, "levelling up shows the party box and pauses the game")
+	_close_party_box()
+	_check(not paused, "closing the party box continues the game")
+	main._hud.upgrades_pressed.emit()
+	await process_frame
+	_check(paused and menus[0].list.get_child_count() == root.get_node("GameState").all_upgrades().size() + 1, "the Upgrades menu lists everything")
+	menus[0].close()
+	main._hud.supps_pressed.emit()
+	await process_frame
+	_check(paused and menus[1].visible, "the Supps menu opens")
+	menus[1].close()
+	_check(not paused, "closing the menus continues the game")
+
+
+func _test_bianca(state: Node, gym: Node2D, main: Node) -> void:
+	var game: Control = get_nodes_in_group("pausing_menus")[3]
+	gym.player.position = Vector2(225, 700)
+	gym.make_bianca_hog()
+	await _frames(3)
+	var bianca: Node2D = gym.members.filter(func(m: Node2D) -> bool: return m.data.id == "bianca")[0]
+	var machine: RefCounted = bianca.station
+	_check(bianca.quirk.wants_help() and gym._problem == bianca.quirk, "Bianca hogs the hip-thrust machine")
+	var fan: Node2D = gym.let_in(state.walk_in)
+	fan.station.leave(fan)
+	machine.join(fan)
+	_check(machine.queue == [fan], "people queue up behind her")
+
+	gym.player.position = bianca.position + Vector2(30, 0)
+	await _frames(3)
+	_check(paused and game.visible, "walking up to her starts Wrap It Up")
+	await _play_minigame(game, false)
+	_check(not paused and not bianca.quirk.wants_help() and machine.is_using(bianca), "three blurry shots: she stays, and you wait to retry")
+	gym.player.position = Vector2(225, 700)
+	bianca.quirk._retry_left = 0.0
+	await _frames(2)
+	gym.player.position = bianca.position + Vector2(30, 0)
+	await _frames(3)
+	var money: int = state.coins_on_floor
+	await _play_minigame(game, true)
+	_check(bianca.going_home and state.coins_on_floor > money, "three good shots: she tips and leaves")
+	_check(machine.is_using(fan) and gym._problem == null and not gym.can_start_problem(), "the queue moves on, then there's a calm break")
+	for member: Node2D in gym.members:
+		member.queue_free()
+	gym.members.clear()
+
+
+func _play_minigame(game: Control, well: bool) -> void:
+	game._delay = 0.0
+	for i in 3:
+		game.meter.marker = game.meter.zone_center if well else 1.0 - game.meter.zone_center
+		game.tap()
+	while game.visible:
+		await process_frame
+
+
+func _close_party_box() -> void:
+	var box: Control = get_nodes_in_group("pausing_menus")[2]
+	while box.visible:
+		box._next()
+
+
+func _test_saving(state: Node, saver: Node) -> void:
+	state.coins = 1234
+	state.coins_on_floor = 6
+	state.boosts = {"creatine": 99.5}
+	var expected: Dictionary = state.to_save()
+	saver.save()
+	state.reset()
+	saver.load_game()
+	_check(state.coins == 1240, "coins left on the floor are saved too")
+	expected.coins = 1240
+	var loaded: Dictionary = state.to_save()
+	_check(JSON.stringify(loaded) == JSON.stringify(expected), "everything comes back after saving and loading")
+
+	saver.save()  # now there is a backup as well
+	_write(saver.path, "{ this is not a save")
+	state.reset()
+	saver.load_game()
+	_check(state.coins == 1240, "a damaged save falls back to the backup")
+	_write(saver.path, JSON.stringify({"version": 1, "state": {"coins": "lots", "gym_level": 999, "owned": {"bench": 50, "spaceship": 2}, "boosts": 7}}))
+	saver.load_game()
+	_check(state.coins == 0 and state.gym_level == 10 and state.owned == {"bench": 4}, "strange numbers in a save can't break the game")
+	saver.erase()
+	saver.load_game()
+	_check(state.gym_level == 1 and state.owned.is_empty(), "no save means a new game")
+
+
+func _write(path: String, words: String) -> void:
+	FileAccess.open(path, FileAccess.WRITE).store_string(words)
+
+
+func _has_pictures(item: Resource) -> bool:
+	return range(1, item.costs.size() + 2).all(func(level: int) -> bool: return ResourceLoader.exists("res://assets/gym/%s_%d_menu.png" % [item.id, level]))
+
+
+func _supplement(state: Node, id: String) -> Resource:
+	return state.supplements.filter(func(s: Resource) -> bool: return s.id == id)[0]
 
 
 func _frames(count: int) -> void:

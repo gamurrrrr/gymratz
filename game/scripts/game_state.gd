@@ -1,22 +1,57 @@
 extends Node
-## The game's memory: how much money you have, your gym level, your current task.
+## The game's memory: your money, gym level, upgrades and boosts.
 ## Any script can read it by writing "GameState.coins" and so on.
+## save_game.gd stores all of this, so your progress is still there next time.
 
 signal changed
 signal task_completed(reward: int)
+signal upgraded(item: UpgradeData)
+signal leveled_up(level: int)
+signal boost_started(supplement: SupplementData)
 
-const LEVEL_NAMES := ["Abandoned Garage"]
+const DATA := "res://data/"
 
 var balance: Balance = preload("res://data/balance.tres")
+var levels: GymLevels = preload("res://data/gym_levels.tres")
+var equipment: Array[EquipmentData] = []
+var gym_upgrades: Array[UpgradeData] = []
+var regulars: Array[MemberData] = []
+var walk_in: MemberData
+var supplements: Array[SupplementData] = []
+
 var coins := 0
 var gems := 0
 var gym_level := 1
+var gym_xp := 0
 var task_progress := 0
+var happiness := balance.starting_happiness
+var coins_on_floor := 0  # money you haven't picked up yet
+var owned := {}  # upgrade id -> level, only for things you have upgraded
+var scoops := {}  # supplement id -> how many you have
+var boosts := {}  # supplement id -> seconds left
 
 
-func gym_level_name() -> String:
-	return LEVEL_NAMES[mini(gym_level, LEVEL_NAMES.size()) - 1]
+func _init() -> void:
+	equipment.assign(_load_folder("equipment/"))
+	gym_upgrades.assign(_load_folder("gym_upgrades/"))
+	supplements.assign(_load_folder("supplements/"))
+	for person: MemberData in _load_folder("members/"):
+		if person.is_regular:
+			regulars.append(person)
+		else:
+			walk_in = person
 
+
+# Boosts only run while you play. Menus pause the game, so they pause these too.
+func _process(delta: float) -> void:
+	for id: String in boosts.keys():
+		boosts[id] -= delta
+		if boosts[id] <= 0.0:
+			boosts.erase(id)
+			changed.emit()
+
+
+# ---------- Money and the dumbbell task ----------
 
 func add_coins(amount: int) -> void:
 	coins += amount
@@ -34,12 +69,252 @@ func dumbbells_returned(count: int) -> void:
 		task_progress -= balance.task_dumbbells
 		coins += balance.task_reward
 		task_completed.emit(balance.task_reward)
+		add_xp(balance.task_xp)
+	changed.emit()
+
+
+## What one workout (or check-in) pays, with every bonus included.
+func pay_for(item: EquipmentData, member_bonus := 1.0) -> int:
+	var amount := item.pay[level_of(item) - 1] * member_bonus * boost(SupplementData.Effect.COIN_PAY)
+	if happiness >= balance.happy_from:
+		amount *= balance.happy_pay
+	elif happiness < balance.unhappy_below:
+		amount *= balance.unhappy_pay
+	return maxi(1, roundi(amount))
+
+
+# ---------- Upgrades ----------
+
+func all_upgrades() -> Array[UpgradeData]:
+	var all: Array[UpgradeData] = []
+	all.assign(equipment.filter(func(item: EquipmentData) -> bool: return not item.costs.is_empty()))
+	all.append_array(gym_upgrades)
+	return all
+
+
+func level_of(item: UpgradeData) -> int:
+	return owned.get(item.id, item.first_level)
+
+
+func is_maxed(item: UpgradeData) -> bool:
+	return level_of(item) >= item.max_level()
+
+
+## The price of the next step. Check is_maxed first.
+func cost_of(item: UpgradeData) -> int:
+	return item.costs[level_of(item) - item.first_level]
+
+
+## The gym level you need before the next step can be bought.
+func level_needed_for(item: UpgradeData) -> int:
+	return item.needs_gym_level[level_of(item) - item.first_level]
+
+
+func can_buy(item: UpgradeData) -> bool:
+	return not is_maxed(item) and gym_level >= level_needed_for(item) and coins >= cost_of(item)
+
+
+func buy(item: UpgradeData) -> bool:
+	if not can_buy(item):
+		return false
+	var step := level_of(item) - item.first_level
+	coins -= item.costs[step]
+	owned[item.id] = level_of(item) + 1
+	upgraded.emit(item)
+	add_xp(item.xp[step])
+	return true
+
+
+## The special number an upgrade controls right now, for example value_of("sneakers").
+func value_of(id: String) -> float:
+	for item in all_upgrades():
+		if item.id == id:
+			return item.value_at(level_of(item))
+	push_error("There is no upgrade called '%s'" % id)
+	return 0.0
+
+
+func is_open(item: EquipmentData) -> bool:
+	return gym_level >= item.unlock_level
+
+
+func walk_speed() -> float:
+	return balance.walk_speed * value_of("sneakers") * boost(SupplementData.Effect.WALK_SPEED)
+
+
+func carry_limit() -> int:
+	return balance.carry_limit + int(value_of("arms"))
+
+
+func capacity() -> int:
+	return levels.capacity[gym_level - 1] + int(value_of("treadmill"))
+
+
+## Happy gyms and big signs bring people in faster.
+func seconds_between_visitors() -> float:
+	var mood := lerpf(1.6, 0.9, happiness / 100.0)
+	return levels.seconds_between_visitors[gym_level - 1] * mood / value_of("sign")
+
+
+# ---------- Gym levels ----------
+
+func gym_level_name() -> String:
+	return levels.names[gym_level - 1]
+
+
+func is_top_level() -> bool:
+	return gym_level >= levels.last_level()
+
+
+func xp_needed() -> int:
+	return 0 if is_top_level() else levels.xp_to_next[gym_level - 1]
+
+
+func add_xp(amount: int) -> void:
+	if is_top_level():
+		changed.emit()
+		return
+	gym_xp += amount
+	while not is_top_level() and gym_xp >= xp_needed():
+		gym_xp -= xp_needed()
+		gym_level += 1
+		gems += levels.gem_reward[gym_level - 1]
+		for supplement in supplements:
+			scoops[supplement.id] = scoops_of(supplement) + levels.scoop_reward[gym_level - 1]
+		leveled_up.emit(gym_level)
+	if is_top_level():
+		gym_xp = 0
+	changed.emit()
+
+
+## The new things a level brings, as short lines for the menus.
+func unlocks_at(level: int) -> PackedStringArray:
+	var news := PackedStringArray()
+	for item in equipment:
+		if item.unlock_level == level:
+			news.append(item.display_name)
+	for person in regulars:
+		if person.arrives_at_level == level:
+			news.append("%s joins the gym" % person.display_name)
+	if level == supplements_level():
+		news.append("The Supps menu")
+	if all_upgrades().any(func(item: UpgradeData) -> bool: return level in item.needs_gym_level):
+		news.append("New upgrades to buy")
+	return news
+
+
+# ---------- Supplements ----------
+
+## The Supps menu opens at the first level that gives you scoops.
+func supplements_level() -> int:
+	for i in levels.scoop_reward.size():
+		if levels.scoop_reward[i] > 0:
+			return i + 1
+	return 1
+
+
+func scoops_of(supplement: SupplementData) -> int:
+	return scoops.get(supplement.id, 0)
+
+
+func seconds_left(supplement: SupplementData) -> float:
+	return boosts.get(supplement.id, 0.0)
+
+
+## Taking the same one again adds time (up to a limit) instead of extra power.
+func can_take(supplement: SupplementData) -> bool:
+	return scoops_of(supplement) > 0 and seconds_left(supplement) + supplement.duration_seconds <= balance.boost_time_limit
+
+
+func take_scoop(supplement: SupplementData) -> bool:
+	if not can_take(supplement):
+		return false
+	scoops[supplement.id] -= 1
+	boosts[supplement.id] = seconds_left(supplement) + supplement.duration_seconds
+	boost_started.emit(supplement)
+	changed.emit()
+	return true
+
+
+## How strong a kind of boost is right now. 1 means no boost.
+func boost(effect: SupplementData.Effect) -> float:
+	var strength := 1.0
+	for supplement in supplements:
+		if supplement.effect == effect and seconds_left(supplement) > 0.0:
+			strength *= supplement.strength
+	return strength
+
+
+# ---------- Saving and starting over ----------
+
+func to_save() -> Dictionary:
+	return {
+		"coins": coins + coins_on_floor,  # so closing the game never loses money
+		"gems": gems,
+		"gym_level": gym_level,
+		"gym_xp": gym_xp,
+		"task_progress": task_progress,
+		"happiness": happiness,
+		"owned": owned.duplicate(),
+		"scoops": scoops.duplicate(),
+		"boosts": boosts.duplicate(),
+	}
+
+
+## Reads a save. Anything missing or strange falls back to a safe value, so an old
+## or damaged save can't break the game.
+func from_save(data: Dictionary) -> void:
+	_clear()
+	coins = maxi(0, int(_number(data, "coins")))
+	gems = maxi(0, int(_number(data, "gems")))
+	gym_level = clampi(int(_number(data, "gym_level", 1)), 1, levels.last_level())
+	gym_xp = clampi(int(_number(data, "gym_xp")), 0, maxi(0, xp_needed() - 1))
+	task_progress = clampi(int(_number(data, "task_progress")), 0, balance.task_dumbbells - 1)
+	happiness = clampf(_number(data, "happiness", balance.starting_happiness), 0.0, 100.0)
+	var saved_levels := _section(data, "owned")
+	for item in all_upgrades():
+		if saved_levels.has(item.id):
+			owned[item.id] = clampi(int(_number(saved_levels, item.id)), item.first_level, item.max_level())
+	var saved_scoops := _section(data, "scoops")
+	var saved_boosts := _section(data, "boosts")
+	for supplement in supplements:
+		scoops[supplement.id] = maxi(0, int(_number(saved_scoops, supplement.id)))
+		var time_left := clampf(_number(saved_boosts, supplement.id), 0.0, balance.boost_time_limit)
+		if time_left > 0.0:
+			boosts[supplement.id] = time_left
 	changed.emit()
 
 
 func reset() -> void:
+	_clear()
+	changed.emit()
+
+
+func _clear() -> void:
 	coins = 0
 	gems = 0
 	gym_level = 1
+	gym_xp = 0
 	task_progress = 0
-	changed.emit()
+	happiness = balance.starting_happiness
+	coins_on_floor = 0
+	owned = {}
+	scoops = {}
+	boosts = {}
+
+
+func _number(data: Dictionary, key: String, fallback := 0.0) -> float:
+	var value: Variant = data.get(key)
+	return float(value) if (value is float or value is int) and is_finite(value) else fallback
+
+
+func _section(data: Dictionary, key: String) -> Dictionary:
+	var value: Variant = data.get(key)
+	return value if value is Dictionary else {}
+
+
+func _load_folder(folder: String) -> Array:
+	var items := []
+	for file in ResourceLoader.list_directory(DATA + folder):
+		items.append(load(DATA + folder + file))
+	return items

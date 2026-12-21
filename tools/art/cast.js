@@ -52,4 +52,26 @@ const CAST = {
             build: { sh: 28, waist: 24, leg: 7, h: 1.0, arm: 7 }, acc: [], expr: 'happy' },
 };
 
+// Walk-ins: the everyday members who fill the gym. Mixed looks, ages and sizes.
+const guest = (skin, hair, top, bottom, shoes, build, acc = [], expr = 'happy') =>
+  ({ skin, hair: { style: hair[0], color: hair[1] }, cap: hair[2], scrunchie: hair[2], bandana: hair[2],
+     top: { type: top[0], color: top[1] }, bottom: { type: bottom[0], color: bottom[1] }, shoes, build, acc, expr });
+const BUILD = {
+  slim: { sh: 28, waist: 24, leg: 6, h: 0.98, arm: 6.5 }, average: { sh: 31, waist: 28, leg: 7, h: 1, arm: 8 },
+  sturdy: { sh: 38, waist: 38, leg: 9, h: 0.98, arm: 10 }, strong: { sh: 41, waist: 30, leg: 8, h: 1.04, arm: 11 },
+  plus: { sh: 36, waist: 42, leg: 10, h: 0.96, arm: 9.5 }, short: { sh: 29, waist: 28, leg: 7, h: 0.87, arm: 7.5 },
+};
+Object.assign(CAST, {
+  guest1: guest('skinD', ['messy', 'hairBlack'], ['tee', 'sky'], ['shorts', 'navy'], 'white', BUILD.average),
+  guest2: guest('skinP', ['puff', 'ginger', 'teal'], ['tee', 'teal'], ['leggings', 'navy'], 'pink', BUILD.slim, [], 'focused'),
+  guest3: guest('skinE', ['capfront', 'hairBlack', 'orange'], ['tank', 'orange'], ['shorts', 'black'], 'white', BUILD.strong, [], 'focused'),
+  guest4: guest('skinT', ['long', 'hairBrown', 'yellow'], ['tee', 'coral'], ['leggings', 'purple'], 'white', BUILD.plus),
+  guest5: guest('skinL', ['bun', 'grey'], ['cardigan', 'sky'], ['trackpants', 'grey'], 'blue', BUILD.short, ['glasses']),
+  guest6: guest('skinM', ['broccoli', 'hairDark'], ['hoodie', 'purple'], ['shorts', 'grey'], 'red', BUILD.slim, [], 'cool'),
+  guest7: guest('skinD', ['bun', 'hairBlack'], ['tee', 'yellow'], ['bikeshorts', 'black'], 'orange', BUILD.sturdy),
+  guest8: guest('skinF', ['flattop', 'hairBrown'], ['tee', 'lime'], ['trackpants', 'navy'], 'white', BUILD.sturdy, [], 'smug'),
+  guest9: guest('skinM', ['long', 'hairBlack', 'hotpink'], ['oversized', 'mint'], ['leggings', 'black'], 'white', BUILD.average, ['headphones'], 'cool'),
+  guest10: guest('skinT', ['capback', 'hairBlack', 'red'], ['tank', 'blue'], ['trackpants', 'black'], 'white', BUILD.plus, [], 'nervous'),
+});
+
 module.exports = { CAST };

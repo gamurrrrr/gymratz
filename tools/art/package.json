@@ -1,0 +1,6 @@
+{
+  "name": "gym-rats-art",
+  "private": true,
+  "description": "Tools that draw the game's pictures. three (free, MIT) draws the 3D gym.",
+  "dependencies": { "three": "0.188.0" }
+}

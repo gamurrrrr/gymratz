@@ -1,13 +1,24 @@
-[gd_resource type="Resource" script_class="EquipmentData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
 
 [ext_resource type="Script" path="res://scripts/equipment_data.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/equipment/bench.png" id="2"]
 
 [resource]
 script = ExtResource("1")
 id = "bench"
-display_name = "Rusty Bench"
+display_name = "Bench Press"
+level_names = PackedStringArray("Rusty Bench", "Fixed Bench", "New Bench", "Pro Bench")
 unlock_level = 1
-area = Rect2(50, 250, 100, 54)
-texture = ExtResource("2")
 solid = Rect2(48, 262, 104, 42)
+costs = PackedInt32Array(90, 3400, 42000)
+needs_gym_level = PackedInt32Array(1, 4, 7)
+xp = PackedInt32Array(10, 20, 40)
+perks = PackedStringArray("Fixes the torn padding", "", "Shiny pro bench")
+pay = PackedInt32Array(20, 30, 45, 70)
+seconds = PackedFloat32Array(6, 6, 6, 6)
+spots = PackedVector2Array(100, 326)
+slots = PackedInt32Array(1, 1, 1, 1)
+queue_start = Vector2(148, 332)
+queue_step = Vector2(0, 25)
+pose = 2
+prop = "barbell"
+area = Rect2(50, 250, 100, 54)

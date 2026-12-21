@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="MemberData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/member_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/quirks/bianca_quirk.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = "bianca"
+display_name = "Bianca"
+arrives_at_level = 6
+looks = PackedStringArray("bianca")
+favourite = "hipthrust"
+hello = "Hi besties!"
+patience_seconds = 30.0
+pay_bonus = 1.25
+quirk = ExtResource("2")

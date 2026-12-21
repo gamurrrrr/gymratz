@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MemberData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/member_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "chad"
+display_name = "Chad"
+arrives_at_level = 2
+looks = PackedStringArray("chad")
+favourite = "bench"
+hello = "Yo, new owner!"
+patience_seconds = 45.0
+pay_bonus = 1.25

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/upgrade_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/arm.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = "arms"
+display_name = "Bigger Arms"
+first_level = 0
+costs = PackedInt32Array(650, 9000)
+needs_gym_level = PackedInt32Array(2, 5)
+xp = PackedInt32Array(15, 15)
+perks = PackedStringArray("Carry 1 more dumbbell", "Carry 1 more dumbbell")
+values = PackedFloat32Array(0, 1, 2)
+icon = ExtResource("2")

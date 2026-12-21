@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MemberData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/member_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "walk_in"
+display_name = "Walk-in"
+arrives_at_level = 1
+looks = PackedStringArray("guest1", "guest2", "guest3", "guest4", "guest5", "guest6", "guest7", "guest8", "guest9", "guest10")
+is_regular = false

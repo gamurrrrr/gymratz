@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EquipmentData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
 
 [ext_resource type="Script" path="res://scripts/equipment_data.gd" id="1"]
 
@@ -6,6 +6,18 @@
 script = ExtResource("1")
 id = "platform"
 display_name = "Deadlift Platform"
+level_names = PackedStringArray("Creaky Platform", "Solid Platform", "New Platform", "Pro Platform")
 unlock_level = 6
+costs = PackedInt32Array(18000, 44000, 125000)
+needs_gym_level = PackedInt32Array(6, 7, 9)
+xp = PackedInt32Array(10, 20, 40)
+perks = PackedStringArray("", "", "")
+pay = PackedInt32Array(100, 145, 210, 320)
+seconds = PackedFloat32Array(8, 8, 8, 8)
+spots = PackedVector2Array(362, 446)
+slots = PackedInt32Array(1, 1, 1, 1)
+queue_start = Vector2(342, 494)
+queue_step = Vector2(28, 0)
+pose = 5
+prop = "barbell"
 area = Rect2(304, 384, 116, 74)
-is_flat = true
