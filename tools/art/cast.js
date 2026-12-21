@@ -62,6 +62,9 @@ const BUILD = {
   plus: { sh: 36, waist: 42, leg: 10, h: 0.96, arm: 9.5 }, short: { sh: 29, waist: 28, leg: 7, h: 0.87, arm: 7.5 },
 };
 Object.assign(CAST, {
+  // Milo grows up as you help him: first a smile, then a legend.
+  milo_regular: { ...CAST.milo, acc: [], expr: 'happy' },
+  milo_legend: { ...CAST.milo, top: { type: 'tank', color: 'green' }, build: { sh: 38, waist: 28, leg: 8, h: 1, arm: 11 }, acc: ['headband'], expr: 'smug' },
   guest1: guest('skinD', ['messy', 'hairBlack'], ['tee', 'sky'], ['shorts', 'navy'], 'white', BUILD.average),
   guest2: guest('skinP', ['puff', 'ginger', 'teal'], ['tee', 'teal'], ['leggings', 'navy'], 'pink', BUILD.slim, [], 'focused'),
   guest3: guest('skinE', ['capfront', 'hairBlack', 'orange'], ['tank', 'orange'], ['shorts', 'black'], 'white', BUILD.strong, [], 'focused'),

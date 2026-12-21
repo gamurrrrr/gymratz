@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SupplementData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/supplement_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/mass_gainer.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = "mass_gainer"
+display_name = "Mass Gainer"
+flavour = "Triple Choc Bulk"
+description = "Next time you're away, your gym earns for up to 6 hours instead of 2"
+effect = 5
+from_gym_level = 5
+strength = 3.0
+uses = 1
+cheer = "So thick!"
+icon = ExtResource("2")

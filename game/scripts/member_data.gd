@@ -9,6 +9,8 @@ extends Resource
 @export var arrives_at_level := 1
 ## Folder names in assets/characters/. One is picked at random for each visit.
 @export var looks := PackedStringArray()
+## Their looks are stages instead: they change as you help them (Milo).
+@export var grows_up := false
 ## For the Members page: who they are, and the trouble they cause.
 @export var bio := ""
 @export var habit := ""

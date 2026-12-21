@@ -48,7 +48,7 @@ var login_claimed_on := ""
 var coins_on_floor := 0  # money you haven't picked up yet
 var owned := {}  # upgrade id -> level, only for things you have upgraded
 var scoops := {}  # supplement id -> how many you have
-var boosts := {}  # supplement id -> seconds left
+var boosts := {}  # supplement id -> seconds left, or uses left
 
 
 func _init() -> void:
@@ -69,11 +69,16 @@ func _init() -> void:
 
 # Boosts only run while you play. Menus pause the game, so they pause these too.
 func _process(delta: float) -> void:
-	for id: String in boosts.keys():
-		boosts[id] -= delta
-		if boosts[id] <= 0.0:
-			boosts.erase(id)
-			changed.emit()
+	for supplement in supplements:
+		if supplement.uses == 0 and boosts.has(supplement.id):
+			_run_down(supplement, delta)
+
+
+func _run_down(supplement: SupplementData, amount: float) -> void:
+	boosts[supplement.id] -= amount
+	if boosts[supplement.id] <= 0.0:
+		boosts.erase(supplement.id)
+		changed.emit()
 
 
 # ---------- Money and the dumbbell task ----------
@@ -132,6 +137,20 @@ func hearts(person: MemberData) -> int:
 ## Friends pay more than strangers.
 func pay_bonus_of(person: MemberData) -> float:
 	return person.pay_bonus * (1.0 + balance.heart_pay * (hearts(person) - 1))
+
+
+## Milo grows up as you help him: 0 is Day One Milo, 1 is Regular Milo, 2 is Legend Milo.
+func milo_stage() -> int:
+	var stage := 0
+	for i in balance.milo_growth.size():
+		if helps_for("milo") >= balance.milo_growth[i] and gym_level >= balance.milo_growth_levels[i]:
+			stage = i + 1
+	return stage
+
+
+## The pictures someone can wear right now (folder names in assets/characters/).
+func looks_of(person: MemberData) -> PackedStringArray:
+	return PackedStringArray([person.looks[milo_stage()]]) if person.grows_up else person.looks
 
 
 func helps_for(id: String) -> int:
@@ -254,10 +273,11 @@ func presents_ready() -> int:
 
 ## What the gym earned while the game was closed. Gives you the money too.
 func collect_away_coins(seconds_away: float) -> int:
-	var minutes := minf(seconds_away / 60.0, balance.away_minutes_limit)
+	var minutes := minf(seconds_away / 60.0, balance.away_minutes_limit * boost(SupplementData.Effect.AWAY))
 	if minutes < balance.away_minutes_from:
 		return 0
 	var earned := int(minutes * balance.away_coins_per_minute[gym_level - 1])
+	use_boost(SupplementData.Effect.AWAY)
 	add_coins(earned)
 	return earned
 
@@ -300,6 +320,8 @@ func finish_lift(kilos: int, won: bool) -> Dictionary:
 		var milestones := kilos / balance.milestone_kg - bench_record / balance.milestone_kg
 		got.gems = milestones * balance.milestone_gems
 		bench_record = kilos
+	got.strength = roundi(got.strength * boost(SupplementData.Effect.LIFTING))
+	use_boost(SupplementData.Effect.LIFTING)
 	strength_points += got.strength
 	coins += got.coins
 	gems += got.gems
@@ -454,7 +476,7 @@ func scoops_of(supplement: SupplementData) -> int:
 	return scoops.get(supplement.id, 0)
 
 
-func seconds_left(supplement: SupplementData) -> float:
+func boost_left(supplement: SupplementData) -> float:
 	return boosts.get(supplement.id, 0.0)
 
 
@@ -481,14 +503,16 @@ func _give_scoops(count: int) -> void:
 
 ## Taking the same one again adds time (up to a limit) instead of extra power.
 func can_take(supplement: SupplementData) -> bool:
-	return scoops_of(supplement) > 0 and seconds_left(supplement) + supplement.duration_seconds <= balance.boost_time_limit
+	if supplement.uses:
+		return scoops_of(supplement) > 0 and boost_left(supplement) == 0.0
+	return scoops_of(supplement) > 0 and boost_left(supplement) + supplement.duration_seconds <= balance.boost_time_limit
 
 
 func take_scoop(supplement: SupplementData) -> bool:
 	if not can_take(supplement):
 		return false
 	scoops[supplement.id] -= 1
-	boosts[supplement.id] = seconds_left(supplement) + supplement.duration_seconds
+	boosts[supplement.id] = float(supplement.uses) if supplement.uses else boost_left(supplement) + supplement.duration_seconds
 	boost_started.emit(supplement)
 	changed.emit()
 	return true
@@ -498,9 +522,16 @@ func take_scoop(supplement: SupplementData) -> bool:
 func boost(effect: SupplementData.Effect) -> float:
 	var strength := 1.0
 	for supplement in supplements:
-		if supplement.effect == effect and seconds_left(supplement) > 0.0:
+		if supplement.effect == effect and boost_left(supplement) > 0.0:
 			strength *= supplement.strength
 	return strength
+
+
+## Call this when something that lasts a number of uses has been used once.
+func use_boost(effect: SupplementData.Effect) -> void:
+	for supplement in supplements:
+		if supplement.effect == effect and supplement.uses and boosts.has(supplement.id):
+			_run_down(supplement, 1.0)
 
 
 # ---------- Saving and starting over ----------

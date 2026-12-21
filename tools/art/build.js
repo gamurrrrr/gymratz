@@ -16,7 +16,7 @@ const LIMB_PAD = 12;  // body parts have thicker outlines, so they need more
 const FONT = fs.readFileSync(path.join(OUT, 'fonts', 'Fredoka.ttf')).toString('base64');
 
 // Add a character id here to export another regular (all are listed in cast.js).
-const RIGS = ['you', 'milo', 'chad', 'jade', 'kai', 'dot', 'bianca', ...Object.keys(CAST).filter(id => id.startsWith('guest'))];
+const RIGS = ['you', 'milo', 'milo_regular', 'milo_legend', 'tony', 'vera', 'chad', 'jade', 'kai', 'dot', 'bianca', ...Object.keys(CAST).filter(id => id.startsWith('guest'))];
 
 const ladybug = tr(0, 0, 1, [
   el('path', { d: 'M-5,-13 L-9,-19 M5,-13 L9,-19 M-12,-2 L-18,-5 M12,-2 L18,-5 M-12,6 L-18,8 M12,6 L18,8', stroke: INK, stroke_width: 3, stroke_linecap: 'round' }),
@@ -51,6 +51,7 @@ const ICONS = {
   electrolytes: tub(P.mint, el('path', { d: 'M0,-2 Q6,5 4,8 Q0,12 -4,8 Q-6,5 0,-2Z', fill: P.sky, ...st(1.8) })), bcaas: tub(P.lilac, icon.heart(0, 4, 5)), knob: el('circle', { cx: 0, cy: 0, r: 4, fill: P.yellow, ...st(1.2) }), cards: icon.cards(0, 0, 1.2),
   up: icon.up(0, 0, 1, '#FFFFFF'), person: icon.person(0, 0, 11), heart: icon.heart(0, 0, 10), check: icon.check(0, 0, 11),
   barbell: barbell(0, 0, 66, 1, P.hotpink), shaker, ringlight: ringlight(0, 0, 0.8),
+  protein_shake: tub(P.pink || P.hotpink, icon.dumbbell(0, 4, 0.42, P.green)), mass_gainer: tub(P.red, T(0, 8.5, 'XL', { size: 12, anchor: 'middle', stroke: false, weight: 700, fill: INK })),
   pre_workout: tub(P.sky, icon.bolt(0, 4, 0.62)), creatine: tub(P.orange, icon.coin(0, 4, 7)),
   shoe: el('path', { d: 'M-15,-7 L-5,-9 Q0,-2 9,-1 Q16,0 15,8 L-15,8Z', fill: P.sky, ...st(2.8) }) + el('path', { d: 'M-15,8 L15,8', stroke: INK, stroke_width: 6, stroke_linecap: 'round' }) + el('path', { d: 'M-14,8 L14,8', stroke: '#fff', stroke_width: 2, stroke_linecap: 'round' }) + el('path', { d: 'M-4,-5 L-1,-8 M0,-2 L3,-5', stroke: '#fff', stroke_width: 2.2, stroke_linecap: 'round' }),
   arm: el('path', { d: 'M-14,10 L-10,-12 Q-3,-16 -1,-9 L-4,-1 Q6,-9 13,-1 Q17,9 8,12 L-10,14Z', fill: P.skinM, ...st(2.8) }),

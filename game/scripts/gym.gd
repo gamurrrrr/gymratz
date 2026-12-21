@@ -123,9 +123,10 @@ func _pick_visitor() -> MemberData:
 
 # Avoids twins: looks nobody inside is wearing come first.
 func _pick_look(who: MemberData) -> String:
-	var unused := Array(who.looks).filter(func(look: String) -> bool:
+	var looks := Array(GameState.looks_of(who))
+	var unused := looks.filter(func(look: String) -> bool:
 		return members.all(func(m: Member) -> bool: return m.look != look))
-	return (unused if unused else Array(who.looks)).pick_random()
+	return (unused if unused else looks).pick_random()
 
 
 func _on_member_finished(station: Station, member: Member) -> void:

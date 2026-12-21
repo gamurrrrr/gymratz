@@ -97,10 +97,10 @@ func _process(_delta: float) -> void:
 	_cleanliness.text = "%d%%" % roundi(GameState.cleanliness)
 	_members.text = "%d/%d" % [gym.members_inside(), GameState.capacity()]
 	for i in GameState.supplements.size():
-		var left := GameState.seconds_left(GameState.supplements[i])
+		var left := GameState.boost_left(GameState.supplements[i])
 		var pill: PanelContainer = _boosts.get_child(i)
 		pill.visible = left > 0.0
-		pill.get_child(0).get_child(1).text = Ui.clock(left)
+		pill.get_child(0).get_child(1).text = "x%d" % roundi(left) if GameState.supplements[i].uses else Ui.clock(left)
 
 
 func _refresh() -> void:

@@ -13,11 +13,11 @@ func build_list() -> void:
 			locked.disabled = true
 			add_card(supplement.icon, supplement.display_name, supplement.description, locked)
 			continue
-		var small_print := "%s\n%s for %d minutes\nScoops left: %d" % [
-			supplement.flavour, supplement.description, roundi(supplement.duration_seconds / 60.0), GameState.scoops_of(supplement)]
-		var left := GameState.seconds_left(supplement)
+		var small_print := "%s\n%s%s\nScoops left: %d" % [supplement.flavour, supplement.description,
+			"" if supplement.uses else " for %d minutes" % roundi(supplement.duration_seconds / 60.0), GameState.scoops_of(supplement)]
+		var left := GameState.boost_left(supplement)
 		if left > 0.0:
-			small_print += "\nWorking now: %s left" % Ui.clock(left)
+			small_print += "\nWorking now: %s left" % ("%d" % roundi(left) if supplement.uses else Ui.clock(left))
 		add_card(supplement.icon, supplement.display_name, small_print, _scoop_button(supplement))
 	var hint := Ui.panel(Palette.CREAM, 18, 12)
 	hint.add_child(_wrapped("Every gym level gives you more scoops, and you can buy one for %d gems when you run out. You can use them all at once. Timers stop while a menu is open or the game is closed." % GameState.balance.scoop_gems, 13, Palette.INK))
@@ -34,7 +34,7 @@ func _scoop_button(supplement: SupplementData) -> Button:
 		return buy
 	var words := "Take a\nscoop"
 	if not GameState.can_take(supplement):
-		words = "Timer full"
+		words = "Working" if supplement.uses else "Timer full"
 	var button := Ui.button(words, Palette.HOT_PINK, 14)
 	button.disabled = not GameState.can_take(supplement)
 	button.pressed.connect(func() -> void: GameState.take_scoop(supplement))
