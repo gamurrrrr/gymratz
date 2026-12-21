@@ -22,12 +22,14 @@ var player := Player.new()
 var dumbbells: Array[Node2D] = []
 var members: Array[Member] = []
 var stations: Array[Station] = []
+var chores: Array[Chore] = []
 
 var _paths := PathFinder.new(MEMBER_AREA)
 var _new_regulars: Array[MemberData] = []
 var _next_visitor := 1.0
 var _extra_visitors := 0  # people coming because of a viral video
 var _problem: Quirk  # only one member problem at a time, so it never gets stressful
+var _drinks_left := 0
 var _calm_left := 0.0  # seconds until the next problem is allowed
 
 
@@ -49,6 +51,7 @@ func _ready() -> void:
 	for i in GameState.balance.starting_dumbbells:
 		spawn_dumbbell()
 
+	_drinks_left = GameState.balance.drinks_per_refill[0]
 	GameState.leveled_up.connect(_on_level_up)
 	GameState.upgraded.connect(_on_upgraded)
 	GameState.boost_started.connect(func(supplement: SupplementData) -> void:
@@ -59,6 +62,8 @@ func _physics_process(delta: float) -> void:
 	_handle_dumbbells()
 	_let_visitors_in(delta)
 	_check_problem(delta)
+	_do_chores(delta)
+	_update_cleanliness(delta)
 	_update_happiness(delta)
 
 
@@ -77,9 +82,10 @@ func let_in(who: MemberData) -> Member:
 	var member := Member.create(who, _pick_look(who), _paths)
 	members.append(member)
 	_new_regulars.erase(who)  # never let the same regular in twice
+	member.stops_using.connect(_make_mess)
 	member.finished.connect(_on_member_finished.bind(member))
 	member.gave_up.connect(_on_member_gave_up.bind(member))
-	member.went_home.connect(func() -> void: members.erase(member))
+	member.went_home.connect(_on_member_left.bind(member))
 	if who.quirk:
 		member.quirk = who.quirk.new()
 		member.quirk.member = member
@@ -152,6 +158,8 @@ func _pick_workout(member: Member, just_used: EquipmentData) -> Station:
 		if station.queue.size() >= GameState.balance.longest_queue:
 			continue
 		var weight := 1.0 / (1.0 + station.queue.size()) if not station.has_free_spot() else 2.0
+		if station.is_blocked():
+			weight *= 0.3
 		if _problem and _problem.station == station:
 			weight *= GameState.balance.hog_popularity
 		if station.item.id == member.data.favourite:
@@ -166,13 +174,33 @@ func _on_member_gave_up(member: Member) -> void:
 	view.shout(member.position, 106, "Too slow!", Palette.RED, 16, 0.6)
 
 
+# Mess drags it down slowly (slower with an Air Freshener). Cleaning brings it up fast.
+func _update_cleanliness(delta: float) -> void:
+	var goal := 100.0 - dumbbells.size() * GameState.balance.dumbbell_dirt
+	for chore in chores:
+		goal -= chore.data.dirt
+	var speed := 10.0 if goal > GameState.cleanliness else 2.0 * GameState.value_of("freshener")
+	GameState.cleanliness = move_toward(GameState.cleanliness, maxf(goal, 0.0), speed * delta)
+
+
 func _update_happiness(delta: float) -> void:
 	var balance := GameState.balance
 	var goal := balance.starting_happiness + GameState.value_of("cooler")
-	goal -= dumbbells.size() * balance.dumbbell_unhappiness + waiting_count() * balance.queue_unhappiness
+	goal -= waiting_count() * balance.queue_unhappiness
+	goal -= (100.0 - GameState.cleanliness) / 100.0 * balance.dirty_unhappiness
+	for chore in chores:
+		goal -= chore.data.unhappiness
 	if _problem:
 		goal -= _problem.station.queue.size() * balance.hog_queue_unhappiness
 	GameState.happiness = move_toward(GameState.happiness, clampf(goal, 0.0, 100.0), HAPPINESS_SPEED * delta)
+
+
+## The machine with this id, or null if it isn't here yet.
+func find_station(id: String) -> Station:
+	for station in stations:
+		if station.item.id == id:
+			return station
+	return null
 
 
 func _station_of_kind(kind: EquipmentData.Kind) -> Station:
@@ -219,6 +247,18 @@ func _check_problem(delta: float) -> void:
 		help_offered.emit(_problem)
 
 
+## TESTING CHEAT: a bit of everything to clean and fix.
+func make_a_mess() -> void:
+	for station in stations:
+		if station.item.id == "bench":
+			add_chore("sweat", station.item.spots[0], station)
+		elif station.item.id == "treadmill":
+			add_chore("broken", station.item.spots[0], station)
+		elif station.item.id == "cooler":
+			add_chore("cooler", station.item.spots[0], station)
+	add_chore("litter", DUMBBELL_SPOTS[2])
+
+
 ## TESTING CHEAT: puts Bianca on the hip-thrust machine straight away.
 func make_bianca_hog() -> void:
 	var machine: Station
@@ -244,6 +284,63 @@ func make_bianca_hog() -> void:
 	bianca.quirk.always = true
 	bianca.position = machine.item.spots[0]
 	machine.join(bianca)
+
+
+# ---------- Chores: cleaning, repairs and small favours ----------
+
+## Puts a job on the floor, or at a machine. Gives back null if it can't be there now.
+func add_chore(id: String, where: Vector2, station: Station = null) -> Chore:
+	var data: ChoreData = GameState.chores[id]
+	if GameState.gym_level < data.from_gym_level or chores.size() >= GameState.balance.most_chores or (station and station.chore):
+		return null
+	var chore := Chore.create(data, where)
+	chores.append(chore)
+	if station:
+		station.chore = chore
+	chore.finished.connect(_on_chore_finished.bind(chore))
+	chore.gone.connect(func() -> void:
+		chores.erase(chore)
+		if station:
+			station.chore = null
+			station.update())
+	_bring_in(chore, chore.view)
+	return chore
+
+
+func _do_chores(delta: float) -> void:
+	for chore in chores.duplicate():
+		chore.work(delta * GameState.value_of("mop"), player.position.distance_to(chore.position) < HELP_DISTANCE)
+
+
+func _on_chore_finished(chore: Chore) -> void:
+	view.shout(chore.position, 100, chore.data.done_text, Palette.LIME, 16, 0.4)
+	drop_coins(chore.data.reward * GameState.gym_level, chore.position)
+
+
+func _make_mess(station: Station) -> void:
+	var item := station.item
+	var balance := GameState.balance
+	var front := item.spots[0]
+	if item.kind == EquipmentData.Kind.DRINK:
+		_drinks_left -= 1
+		if _drinks_left <= 0:
+			_drinks_left = balance.drinks_per_refill[station.level() - 1]
+			add_chore("cooler", front, station)
+	elif item.kind == EquipmentData.Kind.WORKOUT:
+		if randf() < balance.break_chance[station.level() - 1] and item.id in ["treadmill", "cable"]:
+			add_chore("broken", front, station)
+		elif randf() < balance.sweat_chance and item.id != "mirror":
+			add_chore("sweat", front, station)
+		elif randf() < balance.chalk_chance and item.id in ["squat", "platform"]:
+			add_chore("chalk", front + Vector2(randf_range(-30, 30), 14))
+
+
+func _on_member_left(member: Member) -> void:
+	members.erase(member)
+	if randf() < GameState.balance.litter_chance:
+		var spot: Vector2 = DUMBBELL_SPOTS.pick_random() + Vector2(randf_range(-12, 12), 14)
+		if not _paths.is_blocked(spot) and spot.distance_to(player.position) > 60.0:
+			add_chore("litter", spot)
 
 
 # ---------- Coins and dumbbells ----------
@@ -299,6 +396,8 @@ func debug_info() -> Dictionary:
 	return {
 		"Player position": "%d, %d" % [player.position.x, player.position.y],
 		"Dumbbells carried / on floor": "%d / %d" % [player.carried, dumbbells.size()],
+		"Chores": ", ".join(chores.map(func(chore: Chore) -> String: return chore.data.id)),
+		"Cleanliness": "%d%%" % roundi(GameState.cleanliness),
 		"Member problem": _problem.member.data.display_name if _problem else "none",
 		"Members inside / waiting": "%d / %d" % [members_inside(), waiting_count()],
 	}
@@ -312,6 +411,8 @@ func _on_level_up(level: int) -> void:
 		if item.unlock_level == level:
 			_place(item)
 			view.dust(item.area)
+			if item.starts_broken:
+				add_chore("broken", item.spots[0], stations.back())
 			if item.solid.grow(12.0).has_point(player.position):  # don't trap the player inside
 				player.position = Vector2(item.solid.get_center().x, item.solid.end.y + 16.0)
 	_update_locked_boxes()

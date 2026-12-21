@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ChoreData" format=3]
+
+[ext_resource type="Script" path="res://scripts/chore_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/wrench.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = "broken"
+icon = ExtResource("2")
+done_text = "Fixed!"
+from_gym_level = 4
+seconds = 3.0
+blocks_machine = true
+dirt = 0.0
+unhappiness = 3.0
+reward = 8

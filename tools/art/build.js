@@ -42,6 +42,18 @@ const ICONS = {
   sign: el('path', { d: 'M0,4 L0,18', stroke: INK, stroke_width: 6 }) + el('rect', { x: -18, y: -14, width: 36, height: 20, rx: 4, fill: P.hotpink, ...st(2.8) }) + T(0, 0.5, 'GYM', { size: 12, anchor: 'middle', stroke: false, weight: 700 }),
   coin: icon.coin(0, 0, 13), gem: icon.gem(0, 0, 12), lock: icon.lock(0, 0, 1),
   dumbbell: icon.dumbbell(0, 0, 1, P.green), bug: ladybug,
+  // Chores: what lies on the floor, and what shows in the bubble above it
+  puddle: el('path', { d: 'M-24,2 Q-26,-7 -12,-7 Q-4,-12 8,-8 Q24,-9 24,1 Q22,9 8,8 Q-6,13 -14,8 Q-23,9 -24,2Z', fill: '#9BE3F5', ...st(2.6) }) + el('path', { d: 'M-15,-1 Q-10,-4 -4,-3 M8,2 L13,1', fill: 'none', stroke: '#fff', stroke_width: 2.6, stroke_linecap: 'round' }),
+  chalk: [[-14, 3, 11], [12, 3, 12], [-3, -4, 13], [0, 6, 10]].map(([x, y, r]) => el('ellipse', { cx: x, cy: y, rx: r, ry: r * 0.66, fill: '#FFFFFF', ...st(2.6) })).join('') + el('ellipse', { cx: 0, cy: 2, rx: 17, ry: 7, fill: '#F3EEFF' }),
+  banana: el('path', { d: 'M-2,-8 Q-6,2 -18,5 Q-13,9 -5,5 Q-4,11 1,14 Q4,9 3,4 Q10,8 17,5 Q6,1 4,-8Z', fill: P.yellow, ...st(2.6) }) + el('rect', { x: -3, y: -14, width: 7, height: 8, rx: 2, fill: '#8C5A3C', ...st(2.4) }),
+  drop: el('path', { d: 'M0,-15 Q12,1 9,8 Q5,15 0,15 Q-5,15 -9,8 Q-12,1 0,-15Z', fill: P.sky, ...st(2.8) }) + el('path', { d: 'M-4,5 Q-4,10 1,10', fill: 'none', stroke: '#fff', stroke_width: 2.6, stroke_linecap: 'round' }),
+  wrench: icon.wrench(0, 0, 1.2),
+  bottle: el('rect', { x: -9, y: -6, width: 18, height: 22, rx: 5, fill: P.sky, ...st(2.8) }) + el('rect', { x: -4, y: -15, width: 8, height: 9, rx: 2, fill: P.blue, ...st(2.6) }) + el('rect', { x: -5, y: 0, width: 4, height: 10, rx: 2, fill: '#fff', opacity: 0.7 }),
+  plates: el('circle', { cx: -4, cy: 2, r: 13, fill: P.red, ...st(2.8) }) + el('circle', { cx: 5, cy: -1, r: 13, fill: P.blue, ...st(2.8) }) + el('circle', { cx: 5, cy: -1, r: 4, fill: '#fff', ...st(2.4) }),
+  planner: el('rect', { x: -12, y: -14, width: 24, height: 29, rx: 4, fill: P.lilac, ...st(2.8) }) + [[-6, P.hotpink], [0, P.yellow], [6, P.mint]].map(([y, c]) => el('path', { d: `M-5,${y} L7,${y}`, stroke: c, stroke_width: 3.4, stroke_linecap: 'round' })).join('') + el('path', { d: 'M-12,-8 L-15,-8 M-12,0 L-15,0 M-12,8 L-15,8', stroke: INK, stroke_width: 3 }),
+  question: T(0, 11, '?', { size: 32, anchor: 'middle', fill: P.yellow, weight: 700 }), sparkle: icon.sparkle(0, 0, 14, P.sky),
+  mop: el('path', { d: 'M9,-17 L-3,5', stroke: INK, stroke_width: 7, stroke_linecap: 'round' }) + el('path', { d: 'M9,-17 L-3,5', stroke: P.orange, stroke_width: 3, stroke_linecap: 'round' }) + el('path', { d: 'M-9,1 L4,8 Q5,17 -1,17 L-16,14 Q-16,6 -9,1Z', fill: '#fff', ...st(2.8) }) + el('path', { d: 'M-9,7 L-11,14 M-3,9 L-4,16', stroke: P.sky, stroke_width: 2.4 }),
+  spray: el('path', { d: 'M-8,-3 L8,-3 L9,17 L-9,17Z', fill: P.mint, ...st(2.8) }) + el('path', { d: 'M-6,-14 L9,-14 L9,-9 L4,-9 L4,-3 L-4,-3 L-4,-8Z', fill: P.purple, ...st(2.8) }) + icon.sparkle(16, -12, 5, P.yellow),
   shadow: el('ellipse', { cx: 0, cy: 0, rx: 30, ry: 15, fill: 'url(#soft)' }),
   portrait: el('circle', { cx: 0, cy: 0, r: 27, fill: P.yellow, ...st(3.5) }) + '<clipPath id="pc"><circle cx="0" cy="0" r="24"/></clipPath>'
     + `<g clip-path="url(#pc)">${char('you', { x: 0, y: 62, s: 0.95 })}</g>` + el('circle', { cx: 0, cy: 0, r: 24, fill: 'none', stroke: '#fff', stroke_width: 3 }),

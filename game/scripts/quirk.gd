@@ -14,6 +14,11 @@ func started_using(_station: Station) -> void:
 	pass
 
 
+## Called each time they finish, just before the next person gets a turn.
+func finished_using(_station: Station) -> void:
+	pass
+
+
 ## True while the player can walk up and help.
 func wants_help() -> bool:
 	return false

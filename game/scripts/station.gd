@@ -4,6 +4,7 @@ extends RefCounted
 
 var item: EquipmentData
 var queue: Array[Member] = []
+var chore: Chore  # a job waiting here, like a sweaty bench
 var _users := {}  # spot number -> the member who has it
 
 
@@ -13,6 +14,11 @@ func _init(equipment: EquipmentData) -> void:
 
 func level() -> int:
 	return GameState.level_of(item)
+
+
+## True while nobody can start using it, because it's dirty or broken.
+func is_blocked() -> bool:
+	return chore != null and chore.data.blocks_machine
 
 
 func has_free_spot() -> bool:
@@ -50,6 +56,8 @@ func update() -> void:
 
 
 func _free_spot() -> int:
+	if is_blocked():
+		return -1
 	for spot in item.slots[level() - 1]:
 		if not _users.has(spot):
 			return spot

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/upgrade_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/spray.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = "freshener"
+display_name = "Air Freshener"
+first_level = 0
+costs = PackedInt32Array(1200)
+needs_gym_level = PackedInt32Array(3)
+xp = PackedInt32Array(10)
+perks = PackedStringArray("The gym gets dirty half as fast")
+values = PackedFloat32Array(1.0, 0.5)
+icon = ExtResource("2")

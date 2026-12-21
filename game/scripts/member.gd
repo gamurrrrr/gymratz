@@ -4,6 +4,7 @@ extends Node2D
 ## drink, and go home. If a queue takes too long they walk out.
 ## The gym decides where they go next, and the Station decides who waits.
 
+signal stops_using(station: Station)  # just before the next person gets their turn
 signal finished(station: Station)
 signal gave_up
 signal went_home
@@ -73,10 +74,17 @@ func go_home() -> void:
 
 
 ## Keeps them on the equipment for this long, posing instead of working out.
-func hog(seconds: float) -> void:
+func hog(seconds: float, pose := CharacterRig.Pose.FLEX) -> void:
 	_time_left = seconds
-	_rig.pose = CharacterRig.Pose.FLEX
+	_rig.pose = pose
 	_rig.hold("")
+
+
+## Back to a normal workout, after a problem is solved.
+func start_over() -> void:
+	_time_left = station.item.seconds[station.level() - 1]
+	_rig.pose = station.item.pose
+	_rig.hold(station.item.prop)
 
 
 ## A good reason to keep waiting: they are fully patient again.
@@ -108,6 +116,9 @@ func _physics_process(delta: float) -> void:
 				_rig.hold("")
 				_rig.pose = CharacterRig.Pose.IDLE
 				var used := station
+				stops_using.emit(used)
+				if quirk:
+					quirk.finished_using(used)
 				used.leave(self)
 				finished.emit(used)
 
