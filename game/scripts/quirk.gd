@@ -7,6 +7,7 @@ extends Node2D
 var member: Member
 var gym: Gym
 var station: Station  # where the problem is happening
+var always := false  # the testing cheats set this, so the problem surely happens
 
 
 ## Called each time they start using a piece of equipment.
@@ -22,6 +23,11 @@ func finished_using(_station: Station) -> void:
 ## True while the player can walk up and help.
 func wants_help() -> bool:
 	return false
+
+
+## Called when they go home.
+func leaving() -> void:
+	pass
 
 
 ## The minigame is over. Were they helped?

@@ -29,10 +29,12 @@ func _ready() -> void:
 	for menu: Control in [upgrades, supps, LevelUpBox.new()]:
 		layer.add_child(menu)
 		menu.visibility_changed.connect(_joystick.release)
-	var wrap_it_up := WrapItUp.new()
-	layer.add_child(wrap_it_up)
-	wrap_it_up.visibility_changed.connect(_joystick.release)
-	_gym.help_offered.connect(wrap_it_up.open)
+	# Each regular with a "!" problem has their own little game.
+	var games := {"bianca": WrapItUp.new(), "kai": Photobomb.new(), "dot": OfferTheSpot.new()}
+	for game: MiniMoment in games.values():
+		layer.add_child(game)
+		game.visibility_changed.connect(_joystick.release)
+	_gym.help_offered.connect(func(problem: Quirk) -> void: games[problem.member.data.id].open(problem))
 	var members := MembersMenu.new()
 	layer.add_child(members)
 	members.visibility_changed.connect(_joystick.release)

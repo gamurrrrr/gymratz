@@ -157,12 +157,14 @@ func _cheats() -> Dictionary:
 			GameState.changed.emit(),
 		"Drop dumbbell": func() -> void: get_tree().call_group("debug_info", "spawn_dumbbell"),
 		"Make a mess": func() -> void: get_tree().call_group("debug_info", "make_a_mess"),
-		"Bianca hogs": func() -> void: get_tree().call_group("debug_info", "make_bianca_hog"),
+		"Bianca hogs": func() -> void: get_tree().call_group("debug_info", "stage_problem", "bianca"),
 		"Speed x5 on/off": func() -> void: Engine.time_scale = 1.0 if Engine.time_scale > 1.0 else 5.0,
 		"Start over": func() -> void:
 			Engine.time_scale = 1.0
 			SaveGame.erase()
 			get_tree().reload_current_scene(),
+		"Kai poses": func() -> void: get_tree().call_group("debug_info", "stage_problem", "kai"),
+		"Nana stares": func() -> void: get_tree().call_group("debug_info", "stage_problem", "dot"),
 	}
 
 

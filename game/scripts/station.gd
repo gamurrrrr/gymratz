@@ -29,6 +29,10 @@ func is_using(member: Member) -> bool:
 	return _users.find_key(member) != null
 
 
+func someone_using() -> Member:
+	return _users.values()[0] if _users else null
+
+
 ## The member gets a free spot if there is one. Otherwise they join the queue.
 func join(member: Member) -> void:
 	queue.append(member)

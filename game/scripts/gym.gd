@@ -252,6 +252,22 @@ func invite_visitors(count: int) -> void:
 	_next_visitor = minf(_next_visitor, 2.0)
 
 
+## A bad post: nobody new comes for a while.
+func scare_visitors(seconds: float) -> void:
+	_next_visitor += seconds / 2
+
+
+## Sends someone to another machine in the middle of their workout.
+func move_elsewhere(member: Member) -> void:
+	var from := member.station
+	from.leave(member)
+	var next := _pick_workout(member, from.item)
+	if next:
+		next.join(member)
+	else:
+		member.go_home()
+
+
 func _check_problem(delta: float) -> void:
 	if _problem == null:
 		_calm_left -= delta
@@ -271,31 +287,35 @@ func make_a_mess() -> void:
 	add_chore("litter", DUMBBELL_SPOTS[2])
 
 
-## TESTING CHEAT: puts Bianca on the hip-thrust machine straight away.
-func make_bianca_hog() -> void:
-	var machine: Station
-	for station in stations:
-		if station.item.id == "hipthrust":
-			machine = station
-	if machine == null:
-		view.shout(player.position, 112, "Needs gym level 6", Palette.YELLOW, 18, 1.0)
-		return
-	if _problem:
+## TESTING CHEAT: puts a regular on their favourite machine, so their problem starts.
+func stage_problem(who: String) -> void:
+	var person: MemberData = GameState.regulars.filter(func(p: MemberData) -> bool: return p.id == who)[0]
+	var machine := find_station(person.favourite)
+	if machine == null or _problem:
+		view.shout(player.position, 112, "Needs a higher gym level" if machine == null else "One problem at a time", Palette.YELLOW, 18, 1.0)
 		return
 	_calm_left = 0.0
-	var bianca: Member
+	var star: Member
 	for member in members.duplicate():
-		if member.data.id == "bianca" and not member.going_home:
-			bianca = member
+		if member.data == person and not member.going_home:
+			star = member
 		elif member.station == machine:
 			member.go_home()
-	if bianca == null:
-		bianca = let_in(GameState.regulars.filter(func(person: MemberData) -> bool: return person.id == "bianca")[0])
-	if bianca.station:
-		bianca.station.leave(bianca)
-	bianca.quirk.always = true
-	bianca.position = machine.item.spots[0]
-	machine.join(bianca)
+	if machine.chore:
+		machine.chore.remove()
+	if who == "dot":  # Nana needs someone to stare at
+		_put_at(let_in(GameState.walk_in), machine, machine.item.spots[0])
+	if star == null:
+		star = let_in(person)
+	star.quirk.always = true
+	_put_at(star, machine, machine.item.queue_start if who == "dot" else machine.item.spots[0])
+
+
+func _put_at(member: Member, machine: Station, where: Vector2) -> void:
+	if member.station:
+		member.station.leave(member)
+	member.position = where
+	machine.join(member)
 
 
 # ---------- Chores: cleaning, repairs and small favours ----------

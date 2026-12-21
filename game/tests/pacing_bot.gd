@@ -30,7 +30,7 @@ func _play(minutes_to_play: float, start_level: int) -> void:
 	saver._started = false  # no saving, so it runs faster
 	_gym = get_nodes_in_group("debug_info")[0]
 	var party: Control = get_nodes_in_group("pausing_menus")[2]
-	var director: Control = get_nodes_in_group("pausing_menus")[3]
+	var minigames: Array = get_nodes_in_group("pausing_menus").slice(3, 6)
 	var report := {}
 	_state.leveled_up.connect(func(level: int) -> void: print("%6.1f min  gym level %d" % [_minutes, level]))
 	_state.upgraded.connect(func(item: Resource) -> void:
@@ -43,9 +43,10 @@ func _play(minutes_to_play: float, start_level: int) -> void:
 		_minutes = frame / 3600.0
 		while party.visible:
 			party._next()
-		if director.visible and not director._over:  # Bianca: win 7 times out of 10
-			_helped += 1
-			director._close(randf() < 0.7)
+		for game: Control in minigames:
+			if game.visible and not game._over:  # win 7 times out of 10
+				_helped += 1
+				game._close(randf() < 0.7)
 		if frame % 6 == 0:
 			_steer()
 		if frame % 60 == 0:
@@ -54,7 +55,7 @@ func _play(minutes_to_play: float, start_level: int) -> void:
 				report[key] = report.get(key, 0.0) + {"waiting": _gym.waiting_count(), "inside": _gym.members_inside(),
 					"happiness": _state.happiness, "clean": _state.cleanliness, "chores": _gym.chores.size(), "floor coins": get_nodes_in_group("coins").size()}[key]
 		if frame % 36000 == 0:
-			print("%6.1f min  coins %d, spent %d, Bianca %d  averages: %s" % [_minutes, _state.coins, _spent, _helped, report.keys().map(func(k: String) -> String: return "%s %.1f" % [k, report[k] / 600.0])])
+			print("%6.1f min  coins %d, spent %d, problems solved %d  averages: %s" % [_minutes, _state.coins, _spent, _helped, report.keys().map(func(k: String) -> String: return "%s %.1f" % [k, report[k] / 600.0])])
 			report = {}
 	quit()
 

@@ -66,6 +66,7 @@ func _run() -> void:
 	await _test_squeak(state, gym)
 	await _test_menus(main)
 	await _test_bianca(state, gym, main)
+	await _test_kai_and_nana(state, gym)
 	_test_saving(state, saver)
 
 	# Feedback box
@@ -273,7 +274,7 @@ func _test_menus(main: Node) -> void:
 func _test_bianca(state: Node, gym: Node2D, main: Node) -> void:
 	var game: Control = get_nodes_in_group("pausing_menus")[3]
 	gym.player.position = Vector2(225, 700)
-	gym.make_bianca_hog()
+	gym.stage_problem("bianca")
 	await _frames(3)
 	var bianca: Node2D = gym.members.filter(func(m: Node2D) -> bool: return m.data.id == "bianca")[0]
 	var machine: RefCounted = bianca.station
@@ -302,9 +303,45 @@ func _test_bianca(state: Node, gym: Node2D, main: Node) -> void:
 	gym.members.clear()
 
 
+func _test_kai_and_nana(state: Node, gym: Node2D) -> void:
+	var games := get_nodes_in_group("pausing_menus")
+	gym.player.position = Vector2(225, 700)
+	state.cleanliness = 100.0
+	gym.stage_problem("kai")
+	await _frames(3)
+	var kai: Node2D = gym.members.filter(func(m: Node2D) -> bool: return m.data.id == "kai")[0]
+	_check(kai.quirk.wants_help(), "Kai blocks the mirror")
+	gym.player.position = kai.position + Vector2(20, 20)
+	await _frames(3)
+	_check(games[4].size == root.get_visible_rect().size, "minigames fill the screen")
+	_check(games[4].visible, "walking up to him starts Photobomb")
+	var crowd: int = gym._extra_visitors
+	await _play_minigame(games[4], true)
+	_check(kai.going_home and gym._extra_visitors > crowd, "he leaves, and his selfie of a clean gym brings a crowd")
+	gym._extra_visitors = 0
+	gym._next_visitor = INF
+
+	for won: bool in [true, false]:
+		gym.player.position = Vector2(225, 700)
+		gym._calm_left = 0.0
+		gym.stage_problem("dot")
+		await _frames(5)
+		var nana: Node2D = gym.members.filter(func(m: Node2D) -> bool: return m.data.id == "dot")[0]
+		var platform: RefCounted = nana.station
+		var victim: Node2D = platform.someone_using()
+		_check(nana.quirk.wants_help() and victim != nana, "Nana stares at whoever has her spot")
+		gym.player.position = nana.position + Vector2(20, 20)
+		await _frames(3)
+		await _play_minigame(games[5], won)
+		_check(platform.is_using(nana) and victim.going_home != won, "Nana gets her spot, and the other person %s" % ("moves on happily" if won else "runs away"))
+	for member: Node2D in gym.members:
+		member.queue_free()
+	gym.members.clear()
+
+
 func _play_minigame(game: Control, well: bool) -> void:
 	game._delay = 0.0
-	for i in 3:
+	for i in game.hits_needed if well else 3:
 		game.meter.marker = game.meter.zone_center if well else 1.0 - game.meter.zone_center
 		game.tap()
 	while game.visible:
