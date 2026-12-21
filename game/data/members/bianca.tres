@@ -14,3 +14,5 @@ hello = "Hi besties!"
 patience_seconds = 30.0
 pay_bonus = 1.25
 quirk = ExtResource("2")
+bio = "Always filming, always perfectly lit."
+habit = "Hogs the hip-thrust machine."

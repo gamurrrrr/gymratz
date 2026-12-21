@@ -68,6 +68,19 @@ extends Resource
 @export var milo_growth := PackedInt32Array([10, 30])
 @export var milo_unhelped_unhappiness := 4.0
 
+@export_group("Friendship")
+## How many times you help a regular to get 2, 3 and 4 hearts, and the gems for each.
+@export var hearts_need := PackedInt32Array([3, 10, 25])
+@export var heart_gems := PackedInt32Array([5, 10, 20])
+## Every extra heart makes them pay this much more.
+@export var heart_pay := 0.1
+
+@export_group("Squeak")
+@export var squeak_from_level := 4
+@export var squeak_carries := 6
+## With this many Squeak upgrades he picks up litter too.
+@export var squeak_litter_upgrades := 2
+
 @export_group("Supplements")
 ## A boost can be stacked up to this many seconds.
 @export var boost_time_limit := 1800.0

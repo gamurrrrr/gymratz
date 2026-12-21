@@ -35,6 +35,17 @@ func add_value(extra: int) -> void:
 	GameState.coins_on_floor += extra
 
 
+## Squeak picked it up. The money still counts as "on the floor" until he hands it in.
+func take() -> int:
+	remove_from_group("coins")
+	queue_free()
+	return value
+
+
+func can_be_taken() -> bool:
+	return _landed and not is_queued_for_deletion()
+
+
 func _hop(to: Vector2) -> void:
 	var slide := create_tween()
 	slide.tween_property(self, "position", to, 0.45)

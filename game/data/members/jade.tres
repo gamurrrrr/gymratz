@@ -14,3 +14,5 @@ hello = "Right on schedule."
 patience_seconds = 25.0
 pay_bonus = 1.25
 quirk = ExtResource("2")
+bio = "Has a 47-step plan for glute day."
+habit = "Reserves machines with her planner."

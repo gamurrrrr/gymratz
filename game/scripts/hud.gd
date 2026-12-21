@@ -5,6 +5,7 @@ extends Control
 
 signal upgrades_pressed
 signal supps_pressed
+signal members_pressed
 
 const BUTTON_SIZE := Vector2(64, 60)
 
@@ -104,10 +105,11 @@ func _refresh() -> void:
 func _build_bottom() -> void:
 	add_child(_bottom)
 	_bottom.mouse_filter = MOUSE_FILTER_IGNORE
-	_menu_button(Vector2(155, -84), "up", "Upgrade", Palette.GREEN, upgrades_pressed.emit)
-	var supps := _menu_button(Vector2(231, -84), "shaker", "Supps", Palette.HOT_PINK, func() -> void:
+	_menu_button(Vector2(117, -84), "up", "Upgrade", Palette.GREEN, upgrades_pressed.emit)
+	var supps := _menu_button(Vector2(269, -84), "shaker", "Supps", Palette.HOT_PINK, func() -> void:
 		if GameState.gym_level >= GameState.supplements_level():
 			supps_pressed.emit())
+	_menu_button(Vector2(193, -84), "cards", "Members", Palette.SKY, members_pressed.emit)
 	_supps_icon = supps[0]
 	_supps_label = supps[1]
 
@@ -115,10 +117,10 @@ func _build_bottom() -> void:
 	_upgrade_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_upgrade_count.custom_minimum_size.x = 16
 	_upgrade_badge.add_child(_upgrade_count)
-	_upgrade_badge.position = Vector2(203, -94)
+	_upgrade_badge.position = Vector2(165, -94)
 	_bottom.add_child(_upgrade_badge)
 
-	_boosts.position = Vector2(8, -8)
+	_boosts.position = Vector2(8, -96)
 	_boosts.grow_vertical = GROW_DIRECTION_BEGIN
 	for supplement in GameState.supplements:
 		var pill := Ui.panel(Palette.PILL, 14, 3)
