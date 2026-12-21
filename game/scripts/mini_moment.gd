@@ -90,6 +90,7 @@ func open(problem: Quirk = null) -> void:
 	meter.move_zone()
 	_message.text = goal_text
 	show()
+	Sound.play_music("minigame")
 	get_tree().paused = true
 
 
@@ -117,6 +118,7 @@ func tap() -> void:
 		return
 	if meter.is_in_zone():
 		hits += 1
+		Sound.play("hit")
 		_message.text = hit_texts[hits - 1]
 		on_hit()
 		meter.speed *= speed_up
@@ -124,12 +126,14 @@ func tap() -> void:
 		meter.move_zone()
 	else:
 		misses += 1
+		Sound.play("miss")
 		_message.text = miss_text if misses < MISSES_ALLOWED else lost_text
 	_picture.queue_redraw()
 	if hits >= hits_needed or misses >= MISSES_ALLOWED:
 		_over = true
 		if hits >= hits_needed:
 			Poof.confetti(_column, MIDDLE)
+		Sound.play("win" if hits >= hits_needed else "lose")
 		await get_tree().create_timer(1.1).timeout
 		_close(hits >= hits_needed)
 
@@ -137,6 +141,7 @@ func tap() -> void:
 func _close(won: bool) -> void:
 	_over = true
 	hide()
+	Sound.play_music("gym")
 	GameMenu.unpause_if_done(get_tree())
 	on_closed(won)
 

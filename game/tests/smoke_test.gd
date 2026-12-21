@@ -13,6 +13,7 @@ func _run() -> void:
 	var state := root.get_node("GameState")
 	var saver := root.get_node("SaveGame")
 	saver.path = "user://smoke_test_save.json"  # never touch a real save
+	root.get_node("Sound").path = "user://smoke_test_settings.cfg"
 	saver.erase()
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
@@ -68,6 +69,7 @@ func _run() -> void:
 	await _test_bianca(state, gym, main)
 	await _test_kai_and_nana(state, gym)
 	await _test_bench_press(state)
+	_test_sound()
 	_test_saving(state, saver)
 
 	# Feedback box
@@ -340,8 +342,20 @@ func _test_kai_and_nana(state: Node, gym: Node2D) -> void:
 	gym.members.clear()
 
 
+func _test_sound() -> void:
+	var sound := root.get_node("Sound")
+	for file in ["tap", "coin", "pick_up", "rack", "done", "buy", "level_up", "boost", "squeak", "alert", "hit", "miss", "win", "lose"]:
+		_check(ResourceLoader.exists("res://assets/sounds/%s.wav" % file), "there is a sound for '%s'" % file)
+	sound.set_volume("Music", 0.0)
+	_check(AudioServer.is_bus_mute(AudioServer.get_bus_index("Music")), "music can be turned off")
+	sound.save_settings()
+	sound.set_volume("Music", 0.5)
+	sound._load_settings()
+	_check(sound.volumes["Music"] == 0.0, "volume choices are remembered")
+
+
 func _test_bench_press(state: Node) -> void:
-	var bench: Control = get_nodes_in_group("pausing_menus").back()
+	var bench: Control = get_nodes_in_group("pausing_menus").filter(func(menu: Node) -> bool: return "gym" in menu)[0]
 	state.bench_tries_used = 0
 	bench.open()
 	_check(paused and bench.visible, "the bench press opens")

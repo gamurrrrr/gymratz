@@ -233,6 +233,7 @@ func can_start_problem() -> bool:
 
 
 func start_problem(problem: Quirk) -> void:
+	Sound.play("alert")
 	_problem = problem
 
 
@@ -345,6 +346,7 @@ func _do_chores(delta: float) -> void:
 
 
 func _on_chore_finished(chore: Chore) -> void:
+	Sound.play("done")
 	view.shout(chore.position, 100, chore.data.done_text, Palette.LIME, 16, 0.4)
 	drop_coins(chore.data.reward * GameState.gym_level, chore.position)
 
@@ -413,12 +415,14 @@ func _handle_dumbbells() -> void:
 	for dumbbell in dumbbells.duplicate():
 		if player.can_carry_more() and dumbbell.position.distance_to(player.position) < PICKUP_DISTANCE:
 			player.carried += 1
+			Sound.play("pick_up")
 			dumbbells.erase(dumbbell)
 			dumbbell.queue_free()
 			view.shout(player.position, 122, "Got it!", Palette.LIME, 14)
 	if player.carried > 0 and player.position.distance_to(RACK_SPOT) < 48.0:
 		var returned := player.carried
 		player.carried = 0
+		Sound.play("rack")
 		view.shout(RACK_SPOT, 60, "Racked!", Palette.GREEN)
 		GameState.dumbbells_returned(returned)
 

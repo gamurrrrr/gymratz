@@ -93,6 +93,7 @@ func _run(delta: float) -> void:
 	elif _goal == null and _path.is_empty() and _carried > 0:
 		GameState.coins_on_floor -= _money
 		GameState.add_coins(_money)
+		Sound.play("squeak")
 		gym.view.shout(position, 60, "+$%d" % _money, Palette.YELLOW)
 		_money = 0
 		_carried = 0

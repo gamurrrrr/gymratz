@@ -71,6 +71,7 @@ func on_closed(won: bool) -> void:
 		words += "  +%d gems" % got.gems
 	gym.view.shout(gym.player.position, 112, words, Palette.LIME, 16, 1.6)
 	if got.record:
+		Sound.vibrate(120)
 		gym.view.shout(gym.player.position, 142, "NEW RECORD! %d kg" % _kilos, Palette.YELLOW, 26, 1.6)
 
 
