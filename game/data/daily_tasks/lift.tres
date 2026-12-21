@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DailyTaskData" format=3]
+
+[ext_resource type="Script" path="res://scripts/daily_task_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/barbell.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = "lift"
+words = "Try %d bench presses"
+icon = ExtResource("2")
+goal = 3
+from_gym_level = 3
+coins = 50
+gems = 2

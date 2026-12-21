@@ -26,7 +26,8 @@ func _ready() -> void:
 	layer.add_child(_hud)
 	var upgrades := UpgradeMenu.new()
 	var supps := SuppsMenu.new()
-	for menu: Control in [upgrades, supps, LevelUpBox.new()]:
+	var party := LevelUpBox.new()
+	for menu: Control in [upgrades, supps, party]:
 		layer.add_child(menu)
 		menu.visibility_changed.connect(_joystick.release)
 	# Each regular with a "!" problem has their own little game.
@@ -49,8 +50,16 @@ func _ready() -> void:
 	settings.visibility_changed.connect(_joystick.release)
 	_hud.settings_pressed.connect(settings.open)
 	Sound.play_music("gym")
+	var today := TodayMenu.new()
+	layer.add_child(today)
+	today.visibility_changed.connect(_joystick.release)
+	_hud.today_pressed.connect(today.open)
 	_hud.upgrades_pressed.connect(upgrades.open)
 	_hud.supps_pressed.connect(supps.open)
+
+	var earned := GameState.collect_away_coins(SaveGame.seconds_away)
+	if earned:
+		party.announce("WELCOME BACK!", "While you were gone,\nyour gym earned $%s" % Ui.number(earned))
 
 	get_viewport().size_changed.connect(_fit_screen)
 	_fit_screen()

@@ -22,7 +22,6 @@ var _coin := Sprite2D.new()
 
 
 func _ready() -> void:
-	position = DROP_OFF
 	var shadow := Sprite2D.new()
 	shadow.texture = preload("res://assets/icons/shadow.png")
 	shadow.scale = Vector2.ONE * CharacterRig.ART_SCALE * 0.7

@@ -8,6 +8,7 @@ signal supps_pressed
 signal members_pressed
 signal bench_pressed
 signal settings_pressed
+signal today_pressed
 
 const BUTTON_SIZE := Vector2(64, 60)
 
@@ -28,6 +29,8 @@ var _upgrade_badge: PanelContainer
 var _upgrade_count := Ui.label("", 12, Color.WHITE)
 var _bench_label: Label
 var _bench_icon: TextureRect
+var _today_badge: PanelContainer
+var _today_count := Ui.label("", 12, Color.WHITE)
 var _supps_label: Label
 var _supps_icon: TextureRect
 var _boosts := Ui.column(4)
@@ -76,6 +79,7 @@ func _ready() -> void:
 	GameState.task_completed.connect(func(reward: int) -> void:
 		PopText.show_at(self, Vector2(225, 300), "Task done! +$%d" % reward, Palette.YELLOW, 30))
 	_refresh()
+	_process(0.0)  # in case the game starts paused, with a welcome message
 
 
 ## Called when the window changes size.
@@ -111,6 +115,9 @@ func _refresh() -> void:
 	var bench_open := GameState.gym_level >= GameState.balance.bench_from_level
 	_bench_label.text = "Bench" if bench_open else "Level %d" % GameState.balance.bench_from_level
 	_bench_icon.texture = load("res://assets/icons/%s.png" % ("barbell" if bench_open else "lock"))
+	var presents := GameState.presents_ready()
+	_today_badge.visible = presents > 0
+	_today_count.text = str(presents)
 	var supps_open := GameState.gym_level >= GameState.supplements_level()
 	_supps_label.text = "Supps" if supps_open else "Level %d" % GameState.supplements_level()
 	_supps_icon.texture = load("res://assets/icons/%s.png" % ("shaker" if supps_open else "lock"))
@@ -119,12 +126,12 @@ func _refresh() -> void:
 func _build_bottom() -> void:
 	add_child(_bottom)
 	_bottom.mouse_filter = MOUSE_FILTER_IGNORE
-	_menu_button(Vector2(79, -84), "up", "Upgrade", Palette.GREEN, upgrades_pressed.emit)
-	var supps := _menu_button(Vector2(307, -84), "shaker", "Supps", Palette.HOT_PINK, func() -> void:
+	_menu_button(Vector2(41, -84), "up", "Upgrade", Palette.GREEN, upgrades_pressed.emit)
+	var supps := _menu_button(Vector2(269, -84), "shaker", "Supps", Palette.HOT_PINK, func() -> void:
 		if GameState.gym_level >= GameState.supplements_level():
 			supps_pressed.emit())
-	_menu_button(Vector2(155, -84), "cards", "Members", Palette.SKY, members_pressed.emit)
-	var bench := _menu_button(Vector2(231, -84), "barbell", "Bench", Palette.ORANGE, func() -> void:
+	_menu_button(Vector2(117, -84), "cards", "Members", Palette.SKY, members_pressed.emit)
+	var bench := _menu_button(Vector2(193, -84), "barbell", "Bench", Palette.ORANGE, func() -> void:
 		if GameState.gym_level >= GameState.balance.bench_from_level:
 			bench_pressed.emit())
 	_bench_icon = bench[0]
@@ -132,12 +139,9 @@ func _build_bottom() -> void:
 	_supps_icon = supps[0]
 	_supps_label = supps[1]
 
-	_upgrade_badge = Ui.panel(Palette.RED, 11, 3)
-	_upgrade_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_upgrade_count.custom_minimum_size.x = 16
-	_upgrade_badge.add_child(_upgrade_count)
-	_upgrade_badge.position = Vector2(127, -94)
-	_bottom.add_child(_upgrade_badge)
+	_menu_button(Vector2(345, -84), "calendar", "Today", Palette.YELLOW, today_pressed.emit)
+	_upgrade_badge = _badge(_upgrade_count, Vector2(89, -94))
+	_today_badge = _badge(_today_count, Vector2(393, -94))
 
 	_boosts.position = Vector2(8, -96)
 	_boosts.grow_vertical = GROW_DIRECTION_BEGIN
@@ -150,6 +154,17 @@ func _build_bottom() -> void:
 		pill.hide()
 		_boosts.add_child(pill)
 	_bottom.add_child(_boosts)
+
+
+# The little red number on a button.
+func _badge(count: Label, at: Vector2) -> PanelContainer:
+	var badge := Ui.panel(Palette.RED, 11, 3)
+	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	count.custom_minimum_size.x = 16
+	badge.add_child(count)
+	badge.position = at
+	_bottom.add_child(badge)
+	return badge
 
 
 # Gives back the button's picture and words, in case they need to change later.

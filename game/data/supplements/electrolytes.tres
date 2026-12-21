@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SupplementData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/supplement_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/electrolytes.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = "electrolytes"
+display_name = "Electrolytes"
+flavour = "Lemon Lime Splash"
+description = "The cooler never runs empty, and moods drop half as fast"
+effect = 2
+from_gym_level = 5
+strength = 2.0
+duration_seconds = 600.0
+cheer = "Refreshing!"
+icon = ExtResource("2")

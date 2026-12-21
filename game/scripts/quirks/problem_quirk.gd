@@ -35,6 +35,7 @@ func wants_help() -> bool:
 func helped(won: bool) -> void:
 	if won:
 		GameState.befriend(member.data)
+		GameState.count_for_tasks("problem")
 		GameState.happiness = minf(100.0, GameState.happiness + GameState.balance.solved_happiness)
 		solved()
 	else:
