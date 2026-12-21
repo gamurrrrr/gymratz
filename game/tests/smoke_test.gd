@@ -34,6 +34,8 @@ func _run() -> void:
 	_check(player.position.y > 304, "the bench blocks the player")
 	player.joystick.direction = Vector2.ZERO
 
+	_check(state.guide_step == 1, "Squeak's guide moves on after you walk")
+
 	# Coins
 	player.position = Vector2(225, 420)
 	state.coins = 0
@@ -58,6 +60,7 @@ func _run() -> void:
 	await _frames(3)
 	_check(state.coins >= 60 and state.task_progress == 0, "finishing the task pays the reward")
 
+	_check(state.guide_step >= 3, "the guide notices the dumbbell and the rack")
 	await _test_members(state, gym)
 	await _test_chores(state, gym)
 	_test_upgrades(state, gym)
@@ -72,6 +75,7 @@ func _run() -> void:
 	_test_sound()
 	_test_today(state, saver)
 	_test_looks(state, gym)
+	await _test_guide(state, main)
 	_test_saving(state, saver)
 
 	# Feedback box
@@ -401,6 +405,21 @@ func _test_looks(state: Node, gym: Node2D) -> void:
 	state.reset()
 	state.from_save(saved)
 	_check(state.look == ["caramel", "red_cap", "red_tank"], "your look is saved")
+
+
+func _test_guide(state: Node, main: Node) -> void:
+	var guide: Control = main._hud.get_children().back()
+	state.guide_step = 6
+	await _frames(3)
+	_check(guide.visible and state.guide_step == 6, "the guide waits until you try the bench")
+	guide.saw("bench")
+	guide.saw("look")
+	await _frames(6)
+	_check(state.guide_step == guide.STEPS.size() and not guide.visible, "after the last tip the guide is gone")
+	var old_save: Dictionary = state.to_save()
+	old_save.erase("guide_step")
+	state.from_save(old_save)
+	_check(state.guide_step == guide.STEPS.size(), "players with an older save don't get the guide")
 
 
 func _test_sound() -> void:

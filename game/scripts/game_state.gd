@@ -42,6 +42,7 @@ var task_counts := {}  # daily task id -> how far you are today
 var tasks_claimed: Array[String] = []  # including "chest"
 var look: Array[String] = FIRST_LOOK.duplicate()
 var looks_bought: Array[String] = []
+var guide_step := 0  # how far you are with Squeak's tips for new players (see Guide)
 var login_day := 0  # how many login presents you have opened
 var login_claimed_on := ""
 var coins_on_floor := 0  # money you haven't picked up yet
@@ -521,6 +522,7 @@ func to_save() -> Dictionary:
 		"tasks_claimed": tasks_claimed.duplicate(),
 		"look": look.duplicate(),
 		"looks_bought": looks_bought.duplicate(),
+		"guide_step": guide_step,
 		"login_day": login_day,
 		"login_claimed_on": login_claimed_on,
 		"owned": owned.duplicate(),
@@ -553,6 +555,8 @@ func from_save(data: Dictionary) -> void:
 	for item in looks:
 		if data.get("looks_bought") is Array and item.id in data.looks_bought:
 			looks_bought.append(item.id)
+	# Saves from before there was a guide belong to people who know the game.
+	guide_step = maxi(0, int(_number(data, "guide_step", Guide.STEPS.size())))
 	login_day = maxi(0, int(_number(data, "login_day")))
 	login_claimed_on = data.login_claimed_on if data.get("login_claimed_on") is String else ""
 	var saved_friends := _section(data, "friendship")
@@ -598,6 +602,7 @@ func _clear() -> void:
 	tasks_claimed = []
 	look = FIRST_LOOK.duplicate()
 	looks_bought = []
+	guide_step = 0
 	login_day = 0
 	login_claimed_on = ""
 	coins_on_floor = 0

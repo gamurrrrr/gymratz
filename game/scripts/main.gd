@@ -61,6 +61,12 @@ func _ready() -> void:
 	_hud.upgrades_pressed.connect(upgrades.open)
 	_hud.supps_pressed.connect(supps.open)
 
+	var guide := Guide.new()
+	guide.gym = _gym
+	_hud.add_child(guide)
+	_hud.bench_pressed.connect(guide.saw.bind("bench"))
+	_hud.look_pressed.connect(guide.saw.bind("look"))
+
 	var earned := GameState.collect_away_coins(SaveGame.seconds_away)
 	if earned:
 		party.announce("WELCOME BACK!", "While you were gone,\nyour gym earned $%s" % Ui.number(earned))
