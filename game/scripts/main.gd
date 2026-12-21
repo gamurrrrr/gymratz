@@ -44,6 +44,11 @@ func _ready() -> void:
 	layer.add_child(bench)
 	bench.visibility_changed.connect(_joystick.release)
 	_hud.bench_pressed.connect(bench.open)
+	var settings := SettingsMenu.new()
+	layer.add_child(settings)
+	settings.visibility_changed.connect(_joystick.release)
+	_hud.settings_pressed.connect(settings.open)
+	Sound.play_music("gym")
 	_hud.upgrades_pressed.connect(upgrades.open)
 	_hud.supps_pressed.connect(supps.open)
 

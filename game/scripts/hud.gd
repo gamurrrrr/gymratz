@@ -7,6 +7,7 @@ signal upgrades_pressed
 signal supps_pressed
 signal members_pressed
 signal bench_pressed
+signal settings_pressed
 
 const BUTTON_SIZE := Vector2(64, 60)
 
@@ -62,6 +63,13 @@ func _ready() -> void:
 	_put(_task_count, Vector2(405, 78))
 	_task_bar.max_value = GameState.balance.task_dumbbells
 	_put(_task_bar, Vector2(276, 82), Vector2(122, 12))
+
+	var settings := Ui.button("", Palette.LILAC)
+	_put(settings, Vector2(398, 112), Vector2(42, 42))
+	settings.pressed.connect(settings_pressed.emit)
+	var gear := Ui.icon("gear", 28)
+	gear.position = Vector2(7, 5)
+	settings.add_child(gear)
 
 	_build_bottom()
 	GameState.changed.connect(_refresh)

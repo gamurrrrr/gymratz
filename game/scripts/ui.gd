@@ -53,6 +53,7 @@ static func button(words: String, color: Color, font_size := 16) -> Button:
 	pressable.mouse_filter = Control.MOUSE_FILTER_PASS  # so you can still drag a list
 	pressable.add_theme_font_size_override("font_size", font_size)
 	JuicyBox.style_button(pressable, color)
+	pressable.pressed.connect(Sound.play.bind("tap"))
 	return pressable
 
 

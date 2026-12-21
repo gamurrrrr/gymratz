@@ -45,7 +45,7 @@ function squeak() {
 }
 
 const ICONS = {
-  squeak: squeak(), cards: icon.cards(0, 0, 1.2),
+  squeak: squeak(), gear: icon.gear(0, 0, 13), knob: el('circle', { cx: 0, cy: 0, r: 4, fill: P.yellow, ...st(1.2) }), cards: icon.cards(0, 0, 1.2),
   up: icon.up(0, 0, 1, '#FFFFFF'), person: icon.person(0, 0, 11), heart: icon.heart(0, 0, 10), check: icon.check(0, 0, 11),
   barbell: barbell(0, 0, 66, 1, P.hotpink), shaker, ringlight: ringlight(0, 0, 0.8),
   pre_workout: tub(P.sky, icon.bolt(0, 4, 0.62)), creatine: tub(P.orange, icon.coin(0, 4, 7)),
