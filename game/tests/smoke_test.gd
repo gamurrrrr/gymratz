@@ -76,6 +76,8 @@ func _run() -> void:
 	_test_today(state, saver)
 	_test_looks(state, gym)
 	await _test_guide(state, main)
+	await _test_shake_and_gainer(state)
+	_test_milo_and_chad(state, gym)
 	_test_saving(state, saver)
 
 	# Feedback box
@@ -206,7 +208,7 @@ func _test_boosts(state: Node) -> void:
 	_check(state.pay_for(rack) == roundi(rack.pay[0] * 1.3), "Creatine adds 30% coins")
 	for i in 15:
 		state.take_scoop(pre)
-	_check(state.seconds_left(pre) <= state.balance.boost_time_limit and is_equal_approx(state.walk_speed(), speed * 1.5),
+	_check(state.boost_left(pre) <= state.balance.boost_time_limit and is_equal_approx(state.walk_speed(), speed * 1.5),
 		"more scoops add time, not power, up to the limit")
 	state.boosts = {"pre_workout": 0.05}
 	await _frames(10)
@@ -405,6 +407,49 @@ func _test_looks(state: Node, gym: Node2D) -> void:
 	state.reset()
 	state.from_save(saved)
 	_check(state.look == ["caramel", "red_cap", "red_tank"], "your look is saved")
+
+
+func _test_shake_and_gainer(state: Node) -> void:
+	var shake: Resource = _supplement(state, "protein_shake")
+	var scoops: Dictionary = state.scoops
+	state.scoops = {"protein_shake": 2, "mass_gainer": 1}
+	state.boosts = {}
+	state.take_scoop(shake)
+	_check(not state.can_take(shake), "one Protein Shake at a time")
+	await _frames(5)
+	_check(state.boost_left(shake) == 3.0, "a Protein Shake lasts for tries, not for time")
+	_check(state.finish_lift(40, true).strength == 12, "a Protein Shake gives 50% more strength")
+	state.finish_lift(40, false)
+	state.finish_lift(40, false)
+	_check(state.finish_lift(40, true).strength == 8, "after 3 tries the shake is finished")
+	state.gym_level = 5
+	var normal: int = state.collect_away_coins(9e9)
+	state.take_scoop(_supplement(state, "mass_gainer"))
+	_check(state.collect_away_coins(9e9) == normal * 3 and state.collect_away_coins(9e9) == normal, "Mass Gainer works for one time away")
+	state.scoops = scoops
+
+
+func _test_milo_and_chad(state: Node, gym: Node2D) -> void:
+	var milo: Resource = state.regulars.filter(func(p: Resource) -> bool: return p.id == "milo")[0]
+	var seen := []
+	var friends: Dictionary = state.friendship
+	for step: Array in [[0, 1], [10, 1], [30, 7], [30, 8]]:
+		state.friendship = {"milo": step[0]}
+		state.gym_level = step[1]
+		seen.append(state.looks_of(milo)[0])
+	_check(seen == ["milo", "milo_regular", "milo_regular", "milo_legend"], "Milo grows up as you help him")
+	state.friendship = friends
+	var chad: Node2D = gym.let_in(state.regulars.filter(func(p: Resource) -> bool: return p.id == "chad")[0])
+	var bench: RefCounted = gym.find_station("bench")
+	state.owned["bench"] = 2
+	chad.quirk.always = true
+	state.happiness = 50.0
+	chad.quirk.started_using(bench)
+	chad.quirk.finished_using(bench)
+	_check(state.happiness == 50.0 + state.balance.pr_day_happiness, "Chad's PR Day makes everyone happy")
+	chad.station.leave(chad)
+	gym.members.erase(chad)
+	chad.queue_free()
 
 
 func _test_guide(state: Node, main: Node) -> void:

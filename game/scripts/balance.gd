@@ -66,7 +66,16 @@ extends Resource
 ## Milo needs help less and less often: at the start, after 10 helps and after 30.
 @export var milo_help_chance := PackedFloat32Array([0.6, 0.3, 0.0])
 @export var milo_growth := PackedInt32Array([10, 30])
+## ...and the gym level he needs for that.
+@export var milo_growth_levels := PackedInt32Array([1, 8])
 @export var milo_unhelped_unhappiness := 4.0
+
+## On his PR Day Chad goes for a record while everyone cheers.
+@export var pr_day_from_level := 7
+@export_range(0.0, 1.0) var pr_day_chance := 0.12
+## The coins everyone throws: this times your gym level.
+@export var pr_day_coins := 60
+@export var pr_day_happiness := 8.0
 
 @export_group("Every day")
 @export var tasks_from_level := 3
@@ -101,6 +110,8 @@ extends Resource
 ## Strength points for the first level. Each next level needs this many more.
 @export var strength_step := 12
 @export var strength_levels := 30
+## A Protein Shake makes the green this much bigger.
+@export var shake_zone := 1.2
 @export var strength_titles := PackedStringArray(["Noodle Arms", "Pump Rookie", "Rep Machine", "Bench Boss", "Plate Crusher", "Iron Legend"])
 ## Passing every 20 kg for the first time gives gems.
 @export var milestone_kg := 20

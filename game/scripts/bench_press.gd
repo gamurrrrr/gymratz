@@ -152,6 +152,8 @@ func _start_lift() -> void:
 	var heaviness := _kilos / (balance.easy_weight + balance.easy_weight_per_level * GameState.strength_level())
 	meter.speed = clampf(0.75 * heaviness, 0.45, 1.6)
 	meter.zone_size = clampf(0.24 / heaviness, 0.1, 0.34)
+	if GameState.boost(SupplementData.Effect.LIFTING) > 1.0:
+		meter.zone_size *= balance.shake_zone
 	meter.move_zone()
 	_choosing = false
 	_delay = START_DELAY

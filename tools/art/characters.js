@@ -110,6 +110,7 @@ function accessory(spec, which, pose, sh) {
   switch (which) {
     case 'whistle': return el('path', { d: 'M-8,-58 Q0,-46 6,-52', stroke: P.red, stroke_width: 2, fill: 'none' }) + el('rect', { x: 3, y: -54, width: 8, height: 5, rx: 2, fill: '#C9D3E6', stroke: INK, stroke_width: 2 });
     case 'glasses': return el('circle', { cx: -8.5, cy: -76, r: 6.5, fill: 'rgba(255,255,255,.25)', stroke: INK, stroke_width: 2.2 }) + el('circle', { cx: 8.5, cy: -76, r: 6.5, fill: 'rgba(255,255,255,.25)', stroke: INK, stroke_width: 2.2 }) + el('path', { d: 'M-2,-76 L2,-76', stroke: INK, stroke_width: 2 });
+    case 'headband': return el('path', { d: 'M-23,-88 Q0,-98 23,-88 L22,-80 Q0,-90 -22,-80Z', fill: P.red, ...st });
     case 'belt': return el('rect', { x: -16, y: -40, width: 32, height: 7, rx: 2, fill: P.brown, ...st }) + el('rect', { x: -4, y: -40, width: 8, height: 7, fill: P.yellow, stroke: INK, stroke_width: 2 });
     case 'shades': return el('path', { d: 'M-17,-80 L17,-80 L15,-72 Q10,-69 5,-72 L2,-76 L-2,-76 L-5,-72 Q-10,-69 -15,-72Z', fill: '#1E1530', stroke: INK, stroke_width: 2 }) + el('path', { d: 'M-13,-78 L-9,-78', stroke: '#fff', stroke_width: 1.6, opacity: .7 });
     case 'headphones': return el('path', { d: 'M-23,-80 Q-24,-108 0,-108 Q24,-108 23,-80', fill: 'none', stroke: INK, stroke_width: 7, stroke_linecap: 'round' })

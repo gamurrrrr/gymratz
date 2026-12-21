@@ -62,7 +62,7 @@ function charParts(spec) {
       + [-22, 22].map(x => el('circle', { cx: x, cy: -76, r: 5, fill: skin, stroke: INK, stroke_width: SW })).join('')
       + el('circle', { cx: 0, cy: -79, r: 23, fill: skin, stroke: INK, stroke_width: SW })
       + face(spec) + (spec.looseHair ? '' : hair(spec, 'front'));
-    for (const a of ['glasses', 'shades', 'headphones']) if (has(a)) s += accessory(spec, a, 'stand', sh);
+    for (const a of ['glasses', 'shades', 'headphones', 'headband']) if (has(a)) s += accessory(spec, a, 'stand', sh);
     return s;
   };
 
