@@ -67,18 +67,11 @@ func open() -> void:
 	var screenshot := get_viewport().get_texture().get_image()
 	if screenshot == null or screenshot.is_empty():  # only happens without a real screen
 		screenshot = Image.create_empty(450, 800, false, Image.FORMAT_RGB8)
-	_picture.show_screenshot(_crop_to_game(screenshot))
+	_picture.show_screenshot(screenshot)
 	_form.show()
 	_done.hide()
 	_window.show()
 	_note.grab_focus()
-
-
-# On a wide computer screen, cut away the empty space beside the game.
-func _crop_to_game(screenshot: Image) -> Image:
-	var view_width := get_viewport().get_visible_rect().size.x
-	var width := int(screenshot.get_width() * minf(1.0, 450.0 / view_width))
-	return screenshot.get_region(Rect2i((screenshot.get_width() - width) / 2, 0, width, screenshot.get_height()))
 
 
 func close() -> void:

@@ -20,11 +20,11 @@ var _rec := Ui.label("REC", 10, Palette.RED, true)
 func _ready() -> void:
 	_light.texture = preload("res://assets/icons/ringlight.png")
 	_light.scale = Vector2.ONE * CharacterRig.ART_SCALE
-	_light.position = Vector2(34, -20)
+	_light.position = Vector2(40, -20)
 	add_child(_light)
-	_alert.position = Vector2(0, -92)
+	_alert.position = Vector2(0, -108)
 	add_child(_alert)
-	_rec.position = Vector2(20, -72)
+	_rec.position = Vector2(24, -86)
 	add_child(_rec)
 	hide()
 
@@ -42,7 +42,7 @@ func started_using(where: Station) -> void:
 	member.hog(balance.hog_seconds)
 	gym.start_problem(self)
 	show()
-	PopText.show_at(member, Vector2(0, -108), "Just one quick take!", Color.WHITE, 14, 1.5)
+	PopText.show_at(member.view, Vector2(0, -128), "Just one quick take!", Color.WHITE, 14, 1.5)
 
 
 func wants_help() -> bool:
@@ -52,14 +52,14 @@ func wants_help() -> bool:
 func helped(won: bool) -> void:
 	if not won:
 		_retry_left = GameState.balance.retry_seconds
-		PopText.show_at(member, Vector2(0, -108), "One more take!", Color.WHITE, 16, 1.0)
+		PopText.show_at(member.view, Vector2(0, -128), "One more take!", Color.WHITE, 16, 1.0)
 		return
 	var tip := GameState.pay_for(station.item, GameState.balance.wrap_up_tip)
 	gym.drop_coins(tip, member.position)
 	GameState.happiness = minf(100.0, GameState.happiness + GameState.balance.solved_happiness)
 	for waiting in station.queue:
 		waiting.cheer_up()
-	PopText.show_at(gym, member.position + Vector2(0, -100), "That's a wrap!", Palette.YELLOW, 22, 1.0)
+	gym.view.shout(member.position, 116, "That's a wrap!", Palette.YELLOW, 22, 1.0)
 	gym.invite_visitors(randi_range(1, 2))  # free advertising
 	_stop()
 	member.go_home()

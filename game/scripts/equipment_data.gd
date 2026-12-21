@@ -8,7 +8,6 @@ enum Kind { WORKOUT, CHECK_IN, DRINK, DECOR }
 @export_group("Equipment")
 @export var kind := Kind.WORKOUT
 @export var level_names := PackedStringArray()
-@export var textures: Array[Texture2D] = []
 ## The gym level that unlocks it. Locked items show as a dashed "coming soon" box.
 @export var unlock_level := 1
 ## Coins from one use, before any bonuses.
@@ -17,13 +16,11 @@ enum Kind { WORKOUT, CHECK_IN, DRINK, DECOR }
 @export var seconds := PackedFloat32Array()
 
 @export_group("Where it is")
-## Where it stands on the 450 x 800 floor plan (same spots as the approved mockup).
+## Where it stands on the 450 x 800 floor plan (see Iso for how that becomes the diagonal picture).
 @export var area := Rect2()
 ## The part you bump into. Leave the size at zero for things you can walk over.
 ## If the gap to a side wall is too thin to walk through, stretch this over the gap.
 @export var solid := Rect2()
-## Flat things (mats, mirrors) are always drawn behind people.
-@export var is_flat := false
 
 @export_group("How members use it")
 ## Where people stand to use it, and how many of those spots are open at each level.
@@ -38,7 +35,7 @@ enum Kind { WORKOUT, CHECK_IN, DRINK, DECOR }
 
 
 func picture(level: int) -> Texture2D:
-	return textures[level - 1]
+	return GymView.picture("%s_%d_menu" % [id, level])
 
 
 func name_at(level: int) -> String:

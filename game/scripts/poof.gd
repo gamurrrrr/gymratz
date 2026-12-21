@@ -3,12 +3,12 @@ extends CPUParticles2D
 ## A burst of dust (when something new appears) or confetti (for a level-up).
 ## It cleans itself up when it's done.
 
-static func dust(parent: Node, area: Rect2) -> void:
+static func dust(parent: Node, where: Vector2, size: Vector2) -> void:
 	var poof := Poof.new()
 	poof.amount = 26
 	poof.lifetime = 0.6
 	poof.emission_shape = EMISSION_SHAPE_RECTANGLE
-	poof.emission_rect_extents = area.size / 2
+	poof.emission_rect_extents = size / 2
 	poof.spread = 180.0
 	poof.gravity = Vector2(0, -60)
 	poof.initial_velocity_min = 20.0
@@ -16,7 +16,7 @@ static func dust(parent: Node, area: Rect2) -> void:
 	poof.scale_amount_min = 6.0
 	poof.scale_amount_max = 16.0
 	poof.color = Color(1, 1, 1, 0.85)
-	poof._go(parent, area.get_center())
+	poof._go(parent, where)
 
 
 static func confetti(parent: Node, where: Vector2) -> void:

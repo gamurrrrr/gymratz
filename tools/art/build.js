@@ -1,10 +1,11 @@
-// Turns our drawing code into the PNG pictures the game uses.
+// Turns our drawing code into the PNG pictures of the people and icons.
+// (The gym itself is made by build3d.js.)
 // Run:  node tools/art/build.js      (needs Playwright's Chromium)
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const { el, tr } = require('./svg');
-const { P, INK, char, shade, barbell, ringlight } = require('./characters');
-const { EQ, icon, st, T } = require('./kit');
+const { P, INK, char, barbell, ringlight } = require('./characters');
+const { icon, st, T } = require('./kit');
 const { CAST } = require('./cast');
 const { charParts } = require('./rig');
 
@@ -16,37 +17,6 @@ const FONT = fs.readFileSync(path.join(OUT, 'fonts', 'Fredoka.ttf')).toString('b
 
 // Add a character id here to export another regular (all are listed in cast.js).
 const RIGS = ['you', 'milo', 'chad', 'jade', 'kai', 'dot', 'bianca', ...Object.keys(CAST).filter(id => id.startsWith('guest'))];
-
-// Swaps colours in a finished drawing (and their darker and lighter versions too).
-function recolour(svg, swaps) {
-  const map = {};
-  for (const [from, to] of Object.entries(swaps))
-    for (const amount of [0, -0.3, 0.25, 0.3]) map[amount ? shade(P[from], amount) : P[from]] = amount ? shade(P[to], amount) : P[to];
-  return svg.replace(/#[0-9A-Fa-f]{6}/g, hex => map[hex] || hex);
-}
-const shiny = (w, h) => icon.sparkle(4, 2, 9, P.yellow) + icon.sparkle(w - 3, h - 2, 7, '#FFFFFF');
-
-// Every machine has 4 looks: level 1 is shabby, 2 is repaired, 3 is new, 4 is the
-// shiny pro version. Drawn with the top-left corner at 0,0, at the mockup's sizes.
-// "swaps" lists the colour changes for levels 2, 3 and 4.
-const MACHINES = {
-  bench: { size: [100, 54], draw: level => EQ.bench(0, 0, 100, 54, { level }), swaps: [{ red: 'coral' }, { red: 'purple', sky: 'lime' }, { red: 'yellow', sky: 'purple', blue: 'hotpink' }] },
-  rack: { size: [130, 32], draw: level => EQ.rack(0, 0, 130, 32, { gap: level > 1 ? -1 : 4 }), swaps: [{}, {}, {}], frame: ['#6C5C8F', '#6C5C8F', P.blue, P.yellow] },
-  cooler: { size: [30, 40], draw: () => EQ.cooler(0, 0, 30, 40), swaps: [{ blue: 'green' }, { blue: 'hotpink' }, { blue: 'orange' }], frame: ['#E9EEF8', '#C9F5E9', P.lilac, P.yellow] },
-  desk: { size: [164, 56], draw: () => EQ.desk(0, 0, 164, 56), swaps: [{ coral: 'sky' }, { coral: 'purple' }, { coral: 'hotpink' }] },
-  mirror: { size: [110, 30], draw: level => EQ.mirror(0, 0, level > 1 ? 126 : 110, 30, { level }) + (level > 2 ? [12, 38, 63, 88, 114].map(x => el('circle', { cx: x, cy: 0, r: 4, fill: level > 3 ? P.yellow : '#FFFFFF', ...st(2) })).join('') : ''), swaps: [{}, {}, {}] },
-  treadmill: { size: [92, 96], draw: () => EQ.treadmill(0, 0, 42, 96) + EQ.treadmill(50, 0, 42, 96), swaps: [{ teal: 'sky' }, { teal: 'hotpink' }, { teal: 'yellow' }] },
-  cable: { size: [92, 82], draw: () => EQ.cable(0, 0, 92, 82), swaps: [{ lilac: 'sky' }, { lilac: 'lime', orange: 'hotpink' }, { lilac: 'yellow', orange: 'red' }], frame: ['#7A6E96', '#7A6E96', P.navy, P.purple] },
-  squat: { size: [104, 80], draw: () => EQ.squat(0, 0, 104, 80), swaps: [{ green: 'sky' }, { green: 'lilac' }, { green: 'yellow' }] },
-  platform: { size: [116, 74], draw: () => EQ.platform(0, 0, 116, 74), swaps: [{}, {}, {}], frame: ['#E0A56A', '#F0C27F', P.sky, P.yellow] },
-  hipthrust: { size: [96, 52], draw: () => EQ.hipthrust(0, 0, 96, 52), swaps: [{ pink: 'mint' }, { pink: 'sky' }, { pink: 'yellow', purple: 'hotpink' }] },
-};
-const EQUIPMENT = { mat_1: el('rect', { x: 0, y: 0, width: 78, height: 26, rx: 8, fill: P.teal, ...st(3) }) + T(39, 18, 'WELCOME', { size: 11, anchor: 'middle', stroke: false, weight: 700 }) };
-for (const [name, machine] of Object.entries(MACHINES)) for (let level = 1; level <= 4; level++) {
-  let svg = recolour(machine.draw(level), machine.swaps[level - 2] || {});
-  if (machine.frame) for (const dark of [0, -0.3]) svg = svg.replaceAll(dark ? shade(machine.frame[0], dark) : machine.frame[0], dark ? shade(machine.frame[level - 1], dark) : machine.frame[level - 1]);
-  EQUIPMENT[`${name}_${level}`] = svg + (level === 4 ? shiny(...machine.size) : '');
-}
 
 const ladybug = tr(0, 0, 1, [
   el('path', { d: 'M-5,-13 L-9,-19 M5,-13 L9,-19 M-12,-2 L-18,-5 M12,-2 L18,-5 M-12,6 L-18,8 M12,6 L18,8', stroke: INK, stroke_width: 3, stroke_linecap: 'round' }),
@@ -72,10 +42,20 @@ const ICONS = {
   sign: el('path', { d: 'M0,4 L0,18', stroke: INK, stroke_width: 6 }) + el('rect', { x: -18, y: -14, width: 36, height: 20, rx: 4, fill: P.hotpink, ...st(2.8) }) + T(0, 0.5, 'GYM', { size: 12, anchor: 'middle', stroke: false, weight: 700 }),
   coin: icon.coin(0, 0, 13), gem: icon.gem(0, 0, 12), lock: icon.lock(0, 0, 1),
   dumbbell: icon.dumbbell(0, 0, 1, P.green), bug: ladybug,
-  shadow: el('ellipse', { cx: 0, cy: 0, rx: 20, ry: 6, fill: 'rgba(43,29,58,.22)' }),
+  shadow: el('ellipse', { cx: 0, cy: 0, rx: 30, ry: 15, fill: 'url(#soft)' }),
   portrait: el('circle', { cx: 0, cy: 0, r: 27, fill: P.yellow, ...st(3.5) }) + '<clipPath id="pc"><circle cx="0" cy="0" r="24"/></clipPath>'
     + `<g clip-path="url(#pc)">${char('you', { x: 0, y: 62, s: 0.95 })}</g>` + el('circle', { cx: 0, cy: 0, r: 24, fill: 'none', stroke: '#fff', stroke_width: 3 }),
 };
+// Makes a flat drawing look puffy, to match the 3D gym: a purple shade along the
+// bottom-right edge and a soft highlight along the top-left edge.
+const PUFF = `<radialGradient id="soft"><stop offset=".35" stop-color="#4B1F5E" stop-opacity=".5"/><stop offset="1" stop-color="#4B1F5E" stop-opacity="0"/></radialGradient>
+<filter id="puff" filterUnits="userSpaceOnUse" x="-150" y="-250" width="300" height="300" color-interpolation-filters="sRGB">
+<feGaussianBlur in="SourceAlpha" stdDeviation="3" result="b"/>
+<feOffset in="b" dx="-3.5" dy="-5.5" result="lit"/><feComposite in="SourceAlpha" in2="lit" operator="out"/><feGaussianBlur stdDeviation="1.6" result="edge"/>
+<feFlood flood-color="#7A3AA8" flood-opacity=".75"/><feComposite in2="edge" operator="in"/><feComposite in2="SourceAlpha" operator="in" result="shade"/>
+<feOffset in="b" dx="3" dy="5" result="dark"/><feComposite in="SourceAlpha" in2="dark" operator="out"/><feGaussianBlur stdDeviation="1.4" result="rim"/>
+<feFlood flood-color="#FFF" flood-opacity=".85"/><feComposite in2="rim" operator="in"/><feComposite in2="SourceAlpha" operator="in" result="light"/>
+<feBlend in="shade" in2="SourceGraphic" mode="multiply" result="shaded"/><feBlend in="light" in2="shaded" mode="overlay"/></filter>`;
 const FIXED_BOX = { portrait: [-30, -30, 60, 60] }; // hidden (clipped) drawing would confuse the auto-crop
 
 (async () => {
@@ -85,30 +65,23 @@ const FIXED_BOX = { portrait: [-30, -30, 60, 60] }; // hidden (clipped) drawing 
   await page.evaluate(() => document.fonts.load('700 12px Fredoka'));
 
   // Draws one picture, crops it, saves it, and returns where its corner was.
-  async function save(svg, file, fixed, pad = PAD) {
-    const box = await page.evaluate(([svg, pad, fixed]) => {
-      const s = document.getElementById('s'); s.innerHTML = `<g>${svg}</g>`;
+  async function save(svg, file, { fixed, pad = PAD, puffy = false } = {}) {
+    const box = await page.evaluate(([svg, pad, fixed, puffy, defs]) => {
+      const s = document.getElementById('s'); s.innerHTML = `<g ${puffy ? 'filter="url(#puff)"' : ''}>${svg}</g><defs>${defs}</defs>`;
       let b = fixed;
       if (!b) { const r = s.firstChild.getBBox(); const x = Math.floor(r.x - pad), y = Math.floor(r.y - pad); b = [x, y, Math.ceil(r.x + r.width + pad) - x, Math.ceil(r.y + r.height + pad) - y]; }
       s.setAttribute('viewBox', b.join(' ')); s.setAttribute('width', b[2]); s.setAttribute('height', b[3]);
       return b;
-    }, [svg, pad, fixed]);
+    }, [svg, pad, fixed, puffy, PUFF]);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     await page.screenshot({ path: file, omitBackground: true, clip: { x: 0, y: 0, width: box[2], height: box[3] } });
     return [box[0], box[1]];
   }
 
-  for (const [name, svg] of Object.entries(ICONS)) await save(svg, path.join(OUT, 'icons', name + '.png'), FIXED_BOX[name]);
-  // Remove pictures of equipment that is no longer in the list.
-  for (const file of fs.readdirSync(path.join(OUT, 'equipment')))
-    if (/\.png(\.import)?$/.test(file) && !EQUIPMENT[file.split('.')[0]]) fs.rmSync(path.join(OUT, 'equipment', file));
-  // "origins" tells the game how far each picture sticks out past its 0,0 corner.
-  const origins = {};
-  for (const [name, svg] of Object.entries(EQUIPMENT)) origins[name] = await save(svg, path.join(OUT, 'equipment', name + '.png'));
-  fs.writeFileSync(path.join(OUT, 'equipment', 'origins.json'), JSON.stringify(origins, null, 2) + '\n');
+  for (const [name, svg] of Object.entries(ICONS)) await save(svg, path.join(OUT, 'icons', name + '.png'), { fixed: FIXED_BOX[name] });
   for (const id of RIGS) {
     const dir = path.join(OUT, 'characters', id), parts = [];
-    for (const p of charParts(CAST[id])) parts.push({ name: p.name, origin: await save(p.svg, path.join(dir, p.name + '.png'), null, LIMB_PAD), pivot: p.pivot });
+    for (const p of charParts(CAST[id])) parts.push({ name: p.name, origin: await save(p.svg, path.join(dir, p.name + '.png'), { pad: LIMB_PAD, puffy: true }), pivot: p.pivot });
     fs.writeFileSync(path.join(dir, 'rig.json'), JSON.stringify({ height: CAST[id].build.h, parts }, null, 2) + '\n');
   }
   await browser.close();

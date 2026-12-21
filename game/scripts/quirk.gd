@@ -2,6 +2,7 @@ class_name Quirk
 extends Node2D
 ## The base for a regular's special behaviour. Each regular's quirk is a small
 ## script in scripts/quirks/, so the normal member routine stays simple.
+## It is attached to the member's picture, so anything it shows moves with them.
 
 var member: Member
 var gym: Gym

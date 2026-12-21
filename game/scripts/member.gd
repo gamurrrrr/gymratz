@@ -10,10 +10,11 @@ signal went_home
 
 enum Doing { WALKING, WAITING, USING }
 
-const DOOR := Vector2(225, 780)
-const SIZE := 0.58
+const DOOR := Vector2(225, 755)
+const SIZE := 0.7
 
 var data: MemberData
+var view := Standee.new()
 var look := ""
 var paths: PathFinder
 var station: Station
@@ -42,16 +43,17 @@ static func create(who: MemberData, appearance: String, path_finder: PathFinder)
 
 func _ready() -> void:
 	_rig = CharacterRig.create(look, SIZE)
-	add_child(_rig)
-	_mood.position = Vector2(0, -84)
-	add_child(_mood)
+	view.rig = _rig
+	view.add_child(_rig)
+	_mood.position = Vector2(0, -98)
+	view.add_child(_mood)
 	if data.is_regular:
 		var tag := Ui.label(data.display_name, 10, Color.WHITE, true)
-		add_child(tag)
+		view.add_child(tag)
 		tag.reset_size()
 		tag.position = Vector2(-tag.size.x / 2, 2)
 	if data.hello:
-		PopText.show_at(self, Vector2(0, -96), data.hello, Color.WHITE, 14, 2.0)
+		PopText.show_at(view, Vector2(0, -110), data.hello, Color.WHITE, 14, 2.0)
 
 
 func go_to(target: Vector2) -> void:
@@ -80,7 +82,7 @@ func hog(seconds: float) -> void:
 ## A good reason to keep waiting: they are fully patient again.
 func cheer_up() -> void:
 	_patience = 1.0
-	PopText.show_at(self, Vector2(0, -90), "Finally!", Palette.LIME, 14, 0.4)
+	PopText.show_at(view, Vector2(0, -106), "Finally!", Palette.LIME, 14, 0.4)
 
 
 ## Called when new equipment appears, in case it landed in the way.
@@ -90,6 +92,7 @@ func find_new_path() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	view.modulate.a = clampf((DOOR.y - position.y) / 25.0, 0.0, 1.0)  # fade in and out at the door
 	match _doing:
 		Doing.WALKING:
 			_walk(delta)

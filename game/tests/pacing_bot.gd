@@ -90,10 +90,15 @@ func _steer() -> void:
 	targets.sort_custom(func(a: Vector2, b: Vector2) -> bool:
 		return a.distance_squared_to(player.position) < b.distance_squared_to(player.position))
 	var path: PackedVector2Array = _gym._paths.find(player.position, _walkable_near(targets[0]))
-	player.joystick.direction = player.position.direction_to(path[0])
+	_walk(player.position.direction_to(path[0]))
 	if player.position.distance_to(_last_position) < 0.5:  # bumped into something, so step aside
-		player.joystick.direction = Vector2.from_angle(randf() * TAU)
+		_walk(Vector2.from_angle(randf() * TAU))
 	_last_position = player.position
+
+
+# The stick works in screen directions, so turn floor plan directions into those.
+func _walk(direction: Vector2) -> void:
+	_gym.player.joystick.direction = Iso.to_screen(direction).normalized()
 
 
 # Coins can land against equipment. Standing beside them is close enough to grab them.

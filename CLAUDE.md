@@ -9,7 +9,9 @@ Only use free tools. Gamu plays in a browser or GitHub Codespaces and has no And
 - `bash tools/play.sh` builds and serves the game on port 8000
 - Pacing check, after changing prices or pay: `godot --headless --fixed-fps 60 --path game --script res://tests/pacing_bot.gd -- 60 1`
   (a robot plays 60 game minutes from gym level 1 in about a minute, and prints when each level arrives)
-- `node tools/art/build.js` redraws the PNGs from code (needs Playwright). Don't edit those PNGs by hand
+- `node tools/art/build.js` redraws the people and icons from code (needs Playwright). Don't edit those PNGs by hand
+- `cd tools/art && npm install && node build3d.js` photographs the 3D room and machines (`models.js`) into
+  `game/assets/gym/`. Same rule: change the model, not the PNG
 
 ## Rules
 - The game design document is the rule book. When the game and the document disagree, fix one of them.
@@ -18,6 +20,11 @@ Only use free tools. Gamu plays in a browser or GitHub Codespaces and has no And
   and one file per item in `equipment/`, `gym_upgrades/`, `supplements/` and `members/`.
 - Upgrades available at a gym level must give enough XP to finish that level, or players get stuck. The tests check this.
 - Anything the player would hate to lose goes in `GameState.to_save` and `from_save`. Old saves must keep loading.
+- The game thinks on a flat floor plan (450 x 800) and is only drawn diagonally. Players, members, coins, paths
+  and tests use floor plan spots. `Iso` converts them to the picture. What you see of someone is their `view`
+  (a `Standee`), so attach pictures and pop-up words to `view`, not to the person.
+- `GymView` draws the gym, `MachineView` cuts tall machines into strips so people can walk behind them, and
+  `GymCamera` follows the player.
 - Everyone in the gym shares `CharacterRig`. To add a regular, add their id to `RIGS` in `tools/art/build.js`
   and give them a file in `game/data/members/`.
 - Test-only tools live in `game/scripts/debug/` and must stay behind `OS.is_debug_build()`.

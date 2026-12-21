@@ -1,10 +1,6 @@
-[gd_resource type="Resource" script_class="EquipmentData" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="EquipmentData" format=3]
 
 [ext_resource type="Script" path="res://scripts/equipment_data.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/equipment/bench_1.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/equipment/bench_2.png" id="3"]
-[ext_resource type="Texture2D" path="res://assets/equipment/bench_3.png" id="4"]
-[ext_resource type="Texture2D" path="res://assets/equipment/bench_4.png" id="5"]
 
 [resource]
 script = ExtResource("1")
@@ -26,4 +22,3 @@ queue_step = Vector2(0, 25)
 pose = 2
 prop = "barbell"
 area = Rect2(50, 250, 100, 54)
-textures = Array[Texture2D]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5")])

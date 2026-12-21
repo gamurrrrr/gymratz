@@ -20,6 +20,9 @@ func _ready() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	layer.add_child(_joystick)
+	var pointer := ProblemPointer.new()
+	pointer.gym = _gym
+	layer.add_child(pointer)
 	layer.add_child(_hud)
 	var upgrades := UpgradeMenu.new()
 	var supps := SuppsMenu.new()
@@ -43,10 +46,9 @@ func _ready() -> void:
 		add_child(feedback)
 
 
-# On a wide computer screen, keep the phone-shaped game in the middle.
+# The gym fills the whole window. The buttons stay in a phone-shaped column in the middle.
 func _fit_screen() -> void:
 	var view := get_viewport().get_visible_rect().size
 	var left := maxf(0.0, (view.x - COLUMN_WIDTH) / 2.0)
-	_gym.position.x = left
 	_hud.position.x = left
 	_hud.set_height(view.y)

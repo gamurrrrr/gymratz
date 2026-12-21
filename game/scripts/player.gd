@@ -3,12 +3,13 @@ extends CharacterBody2D
 ## You! Walks with the joystick, the arrow keys or W A S D.
 
 var joystick: Joystick
+var view := Standee.new()
 var carried := 0:
 	set(value):
 		carried = value
 		_show_carried()
 
-var _rig := CharacterRig.create("you", 0.64)
+var _rig := CharacterRig.create("you", 0.76)
 var _stack := Node2D.new()
 var _speed_trail := CPUParticles2D.new()
 
@@ -20,16 +21,16 @@ func _ready() -> void:
 	feet.shape.radius = 11.0
 	add_child(feet)
 	_setup_speed_trail()
-	add_child(_speed_trail)
-	add_child(_rig)
-	add_child(_stack)
+	view.rig = _rig
+	for part: Node2D in [_speed_trail, _rig, _stack]:
+		view.add_child(part)
 
 
 func _physics_process(_delta: float) -> void:
 	var direction := _keyboard_direction()
 	if direction == Vector2.ZERO and joystick:
 		direction = joystick.direction
-	velocity = direction * GameState.walk_speed()
+	velocity = Iso.walk_direction(direction) * GameState.walk_speed()
 	move_and_slide()
 	var walking := direction.length() > 0.1
 	_rig.pose = CharacterRig.Pose.WALK if walking else CharacterRig.Pose.IDLE
@@ -55,7 +56,7 @@ func _show_carried() -> void:
 		var icon := Sprite2D.new()
 		icon.texture = preload("res://assets/icons/dumbbell.png")
 		icon.scale = Vector2.ONE * CharacterRig.ART_SCALE * 0.8
-		icon.position = Vector2(0, -84 - i * 13)
+		icon.position = Vector2(0, -98 - i * 13)
 		_stack.add_child(icon)
 
 

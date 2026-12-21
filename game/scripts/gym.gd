@@ -2,6 +2,7 @@ class_name Gym
 extends Node2D
 ## The gym floor: puts the equipment in place, lets members in, tells them where
 ## to go next, and handles coins, dumbbells and happiness.
+## Everything here happens on a flat floor plan. GymView draws it from the diagonal angle.
 
 signal help_offered(problem: Quirk)
 
@@ -16,16 +17,13 @@ const DUMBBELL_SPOTS := [
 	Vector2(390, 340), Vector2(330, 520), Vector2(60, 520), Vector2(300, 250),
 ]
 
+var view := GymView.new()
 var player := Player.new()
 var dumbbells: Array[Node2D] = []
 var members: Array[Member] = []
 var stations: Array[Station] = []
 
-var _room := RoomArt.new()
-var _people := Node2D.new()  # sorted so whoever is lower on screen is in front
 var _paths := PathFinder.new(MEMBER_AREA)
-var _pictures := {}  # equipment id -> its sprite
-var _origins := {}  # how far each picture sticks out past its corner
 var _new_regulars: Array[MemberData] = []
 var _next_visitor := 1.0
 var _extra_visitors := 0  # people coming because of a viral video
@@ -35,10 +33,7 @@ var _calm_left := 0.0  # seconds until the next problem is allowed
 
 func _ready() -> void:
 	add_to_group("debug_info")
-	_origins = JSON.parse_string(FileAccess.get_file_as_string("res://assets/equipment/origins.json"))
-	add_child(_room)
-	_people.y_sort_enabled = true
-	add_child(_people)
+	add_child(view)
 	_add_walls()
 	for item in GameState.equipment:
 		if GameState.is_open(item):
@@ -46,7 +41,9 @@ func _ready() -> void:
 	_update_locked_boxes()
 
 	player.position = Vector2(225, 340)
-	_people.add_child(player)
+	player.view.follow(player)
+	view.add_player(player)
+	add_child(player)
 	if GameState.gym_level == 1:
 		_new_regulars = _regulars_arriving_at(1)
 	for i in GameState.balance.starting_dumbbells:
@@ -55,7 +52,7 @@ func _ready() -> void:
 	GameState.leveled_up.connect(_on_level_up)
 	GameState.upgraded.connect(_on_upgraded)
 	GameState.boost_started.connect(func(supplement: SupplementData) -> void:
-		PopText.show_at(self, player.position + Vector2(0, -100), supplement.cheer, Palette.LIME, 20, 0.6))
+		view.shout(player.position, 112, supplement.cheer, Palette.LIME, 20, 0.6))
 
 
 func _physics_process(delta: float) -> void:
@@ -87,8 +84,8 @@ func let_in(who: MemberData) -> Member:
 		member.quirk = who.quirk.new()
 		member.quirk.member = member
 		member.quirk.gym = self
-		member.add_child(member.quirk)
-	_people.add_child(member)
+		member.view.add_child(member.quirk)
+	_bring_in(member, member.view)
 	_station_of_kind(EquipmentData.Kind.CHECK_IN).join(member)
 	return member
 
@@ -166,7 +163,7 @@ func _pick_workout(member: Member, just_used: EquipmentData) -> Station:
 
 func _on_member_gave_up(member: Member) -> void:
 	GameState.happiness = maxf(0.0, GameState.happiness - GameState.balance.walk_out_unhappiness)
-	PopText.show_at(self, member.position + Vector2(0, -90), "Too slow!", Palette.RED, 16, 0.6)
+	view.shout(member.position, 106, "Too slow!", Palette.RED, 16, 0.6)
 
 
 func _update_happiness(delta: float) -> void:
@@ -204,6 +201,11 @@ func end_problem() -> void:
 	_calm_left = GameState.balance.seconds_between_problems
 
 
+## Where on the picture someone needs help, or null when all is well.
+func problem_spot() -> Variant:
+	return _problem.member.view.position - Vector2(0, 50) if _problem and _problem.wants_help() else null
+
+
 ## A happy member can bring friends: they arrive one after another.
 func invite_visitors(count: int) -> void:
 	_extra_visitors += count
@@ -224,7 +226,7 @@ func make_bianca_hog() -> void:
 		if station.item.id == "hipthrust":
 			machine = station
 	if machine == null:
-		PopText.show_at(self, player.position + Vector2(0, -100), "Needs gym level 6", Palette.YELLOW, 18, 1.0)
+		view.shout(player.position, 112, "Needs gym level 6", Palette.YELLOW, 18, 1.0)
 		return
 	if _problem:
 		return
@@ -253,7 +255,8 @@ func spawn_coin(value: int, from: Vector2) -> void:
 		return
 	var landing := from + Vector2.from_angle(randf_range(0.0, PI)) * randf_range(18.0, 40.0)
 	landing = landing.clamp(WALK_AREA.position + Vector2(10, 10), WALK_AREA.end - Vector2(10, 10))
-	_people.add_child(Coin.create(value, from, landing, player))
+	var coin := Coin.create(value, from, landing, player)
+	_bring_in(coin, coin.view)
 
 
 # Shares the money between a few coins, so there's always something to pick up.
@@ -271,11 +274,9 @@ func spawn_dumbbell() -> void:
 		return spot.distance_to(player.position) > 60.0 and dumbbells.all(func(d: Node2D) -> bool: return d.position != spot))
 	if free_spots.is_empty():
 		return
-	var dumbbell := Sprite2D.new()
-	dumbbell.texture = preload("res://assets/icons/dumbbell.png")
-	dumbbell.scale = Vector2.ONE * CharacterRig.ART_SCALE
+	var dumbbell := Node2D.new()
 	dumbbell.position = free_spots.pick_random()
-	_people.add_child(dumbbell)
+	_bring_in(dumbbell, view.new_dumbbell())
 	dumbbells.append(dumbbell)
 
 
@@ -285,11 +286,11 @@ func _handle_dumbbells() -> void:
 			player.carried += 1
 			dumbbells.erase(dumbbell)
 			dumbbell.queue_free()
-			PopText.show_at(self, player.position + Vector2(0, -110), "Got it!", Palette.LIME, 14)
+			view.shout(player.position, 122, "Got it!", Palette.LIME, 14)
 	if player.carried > 0 and player.position.distance_to(RACK_SPOT) < 48.0:
 		var returned := player.carried
 		player.carried = 0
-		PopText.show_at(self, RACK_SPOT + Vector2(0, -40), "Racked!", Palette.GREEN)
+		view.shout(RACK_SPOT, 60, "Racked!", Palette.GREEN)
 		GameState.dumbbells_returned(returned)
 
 
@@ -310,7 +311,7 @@ func _on_level_up(level: int) -> void:
 	for item in GameState.equipment:
 		if item.unlock_level == level:
 			_place(item)
-			Poof.dust(self, item.area)
+			view.dust(item.area)
 			if item.solid.grow(12.0).has_point(player.position):  # don't trap the player inside
 				player.position = Vector2(item.solid.get_center().x, item.solid.end.y + 16.0)
 	_update_locked_boxes()
@@ -321,48 +322,34 @@ func _on_level_up(level: int) -> void:
 func _on_upgraded(item: UpgradeData) -> void:
 	if item is not EquipmentData:
 		return
-	_show_picture(item)
-	Poof.dust(self, item.area)
+	view.show_machine(item, GameState.level_of(item))
+	view.dust(item.area)
 	for station in stations:
 		if station.item == item:
 			station.update()  # it may have more room now
 
 
 func _update_locked_boxes() -> void:
-	_room.locked_equipment = GameState.equipment.filter(func(item: EquipmentData) -> bool: return not GameState.is_open(item))
-	_room.queue_redraw()
+	view.show_locked(GameState.equipment.filter(func(item: EquipmentData) -> bool: return not GameState.is_open(item)))
 
 
 func _place(item: EquipmentData) -> void:
 	if item.kind != EquipmentData.Kind.DECOR:
 		stations.append(Station.new(item))
-	var sprite := Sprite2D.new()
-	sprite.centered = false
-	sprite.scale = Vector2.ONE * CharacterRig.ART_SCALE
-	_pictures[item.id] = sprite
-	if item.is_flat:
-		add_child(sprite)
-		move_child(sprite, 1)  # just above the floor, below everyone's feet
-	else:
-		# Sort by the bottom edge, so you walk behind it from above and in front from below.
+	if item.solid.size != Vector2.ZERO:
 		var body := StaticBody2D.new()
-		body.position = Vector2(item.area.position.x, item.solid.end.y)
-		body.add_child(sprite)
-		body.add_child(_box_shape(Rect2(item.solid.position - body.position, item.solid.size)))
-		_people.add_child(body)
+		body.add_child(_box_shape(item.solid))
+		add_child(body)
 		_paths.block(item.solid)
-	_show_picture(item)
+	view.show_machine(item, GameState.level_of(item))
 
 
-# Each upgrade level has its own picture.
-func _show_picture(item: EquipmentData) -> void:
-	var level := GameState.level_of(item)
-	var origin: Array = _origins["%s_%d" % [item.id, level]]
-	var sprite: Sprite2D = _pictures[item.id]
-	sprite.texture = item.picture(level)
-	sprite.position = item.area.position + Vector2(origin[0], origin[1])
-	if not item.is_flat:
-		sprite.position -= sprite.get_parent().position
+# Puts someone (or something) on the floor plan, and their picture in the room.
+func _bring_in(actor: Node2D, picture: Standee) -> void:
+	picture.follow(actor)
+	if picture.get_parent() == null:
+		view.add(picture)
+	add_child(actor)
 
 
 func _add_walls() -> void:

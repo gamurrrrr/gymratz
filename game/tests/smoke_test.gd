@@ -25,7 +25,9 @@ func _run() -> void:
 	var start: Vector2 = player.position
 	player.joystick.direction = Vector2.UP
 	await _frames(20)
-	_check(player.position.y < start.y - 20, "the joystick moves the player")
+	var moved: Vector2 = Iso.to_screen(player.position) - Iso.to_screen(start)
+	_check(moved.y < -10 and absf(moved.x) < 1.0, "pushing the joystick up moves the player straight up the screen")
+	player.joystick.direction = Iso.to_screen(Vector2.UP).normalized()  # towards the back wall
 	player.position = Vector2(100, 340)
 	await _frames(90)
 	_check(player.position.y > 304, "the bench blocks the player")
@@ -135,7 +137,7 @@ func _test_upgrades(state: Node, gym: Node2D) -> void:
 	var old_pay: int = state.pay_for(bench)
 	_check(state.buy(bench) and state.coins == 5, "buying an upgrade spends the coins")
 	_check(state.pay_for(bench) > old_pay, "an upgraded bench pays more")
-	_check(gym._pictures["bench"].texture == bench.textures[1], "an upgraded bench looks different")
+	_check(gym.view._machines["bench"]._strips[0].texture == load("res://assets/gym/bench_2_tall1.png"), "an upgraded bench looks different")
 	_check(state.gym_level == 2, "the first upgrade takes the gym to level 2")
 	state.coins = 1_000_000
 	_check(not state.buy(bench), "the next bench upgrade needs a higher gym level")
@@ -180,7 +182,7 @@ func _test_levels(state: Node, gym: Node2D) -> void:
 		var equipment: bool = "slots" in item
 		_check(item.needs_gym_level.size() == steps and item.xp.size() == steps and item.perks.size() == steps
 			and (item.values.is_empty() or item.values.size() == steps + 1)
-			and (not equipment or (item.textures.size() == 4 and item.slots.size() == 4 and item.seconds.size() == 4 and item.pay.size() in [0, 4])),
+			and (not equipment or (_has_pictures(item) and item.slots.size() == 4 and item.seconds.size() == 4 and item.pay.size() in [0, 4])),
 			"%s has a number for every level" % item.id)
 
 	while not state.is_top_level():
@@ -286,6 +288,10 @@ func _test_saving(state: Node, saver: Node) -> void:
 
 func _write(path: String, words: String) -> void:
 	FileAccess.open(path, FileAccess.WRITE).store_string(words)
+
+
+func _has_pictures(item: Resource) -> bool:
+	return range(1, item.costs.size() + 2).all(func(level: int) -> bool: return ResourceLoader.exists("res://assets/gym/%s_%d_menu.png" % [item.id, level]))
 
 
 func _supplement(state: Node, id: String) -> Resource:
