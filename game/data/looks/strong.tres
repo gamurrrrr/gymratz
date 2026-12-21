@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="LookData" format=3]
+
+[ext_resource type="Script" path="res://scripts/look_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kind = 3
+id = "strong"
+display_name = "Strong"
+order = 43
+trunk = 1.14
+arms = 1.34
+legs = 1.08

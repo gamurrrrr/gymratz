@@ -18,6 +18,8 @@ extends Resource
 @export var favourite := ""
 ## What they say when they walk in.
 @export var hello := ""
+## Nice things they say to other members now and then, which cheers those up.
+@export var kind_words := PackedStringArray()
 ## How long they wait in a queue before giving up.
 @export var patience_seconds := 25.0
 ## Multiplies what they pay. 1.25 means 25% more.

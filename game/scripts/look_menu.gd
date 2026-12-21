@@ -1,9 +1,9 @@
 class_name LookMenu
 extends GameMenu
-## Your Look: pick a skin tone, a hairstyle and an outfit. Some cost coins or gems,
+## Your Look: pick a skin tone, a hairstyle, an outfit and a body build. Some cost coins or gems,
 ## and some are presents from regulars who are your best gym buddies.
 
-const TITLES := ["Skin tone", "Hair", "Outfits"]
+const TITLES := ["Skin tone", "Hair", "Outfits", "Body build"]
 const TILE := Vector2(96, 128)
 
 

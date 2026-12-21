@@ -7,6 +7,7 @@ extends Node2D
 signal help_offered(problem: Quirk)
 
 const HELP_DISTANCE := 48.0
+const CHAT_DISTANCE := 130.0
 const WALK_AREA := Rect2(14, 160, 422, 560)
 const MEMBER_AREA := Rect2(20, 150, 410, 650)  # members also use the doorway below
 const PICKUP_DISTANCE := 26.0
@@ -30,6 +31,7 @@ var _next_visitor := 1.0
 var _extra_visitors := 0  # people coming because of a viral video
 var _problem: Quirk  # only one member problem at a time, so it never gets stressful
 var _drinks_left := 0
+var _kind_words_in := 10.0  # seconds until a regular says something nice
 var _squeak: Squeak
 var _calm_left := 0.0  # seconds until the next problem is allowed
 
@@ -67,6 +69,7 @@ func _physics_process(delta: float) -> void:
 	_let_visitors_in(delta)
 	_check_problem(delta)
 	_do_chores(delta)
+	_say_kind_words(delta)
 	_update_cleanliness(delta)
 	_update_happiness(delta)
 
@@ -230,6 +233,25 @@ func _let_squeak_in() -> void:
 
 func _regulars_arriving_at(level: int) -> Array[MemberData]:
 	return GameState.regulars.filter(func(person: MemberData) -> bool: return person.arrives_at_level == level)
+
+
+# Regulars have a kind side: they cheer up a member who is close to them.
+func _say_kind_words(delta: float) -> void:
+	_kind_words_in -= delta
+	if _kind_words_in > 0.0:
+		return
+	_kind_words_in = GameState.balance.seconds_between_kind_words * randf_range(0.7, 1.3)
+	var here := members.filter(func(member: Member) -> bool: return not member.going_home)
+	var talkers := here.filter(func(member: Member) -> bool: return not member.data.kind_words.is_empty())
+	talkers.shuffle()
+	for talker: Member in talkers:
+		for friend: Member in here:
+			if friend != talker and talker.position.distance_to(friend.position) < CHAT_DISTANCE:
+				PopText.show_at(talker.view, Vector2(0, -128), Array(talker.data.kind_words).pick_random(), Palette.SKY, 14, 1.5)
+				PopText.show_at(friend.view, Vector2(0, -106), "Thanks!", Palette.LIME, 13, 1.0)
+				friend.cheer_up_quietly()
+				GameState.happiness = minf(100.0, GameState.happiness + GameState.balance.kind_words_happiness)
+				return
 
 
 # ---------- Member problems (the "!" bubbles) ----------

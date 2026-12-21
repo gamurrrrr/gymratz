@@ -16,3 +16,4 @@ pay_bonus = 1.5
 bio = "Lifts more than Chad. Bakes cookies too."
 habit = "Nobody takes her deadlift spot."
 quirk = ExtResource("2")
+kind_words = PackedStringArray("Eat something, dear.", "Well done, dear!", "So strong!")

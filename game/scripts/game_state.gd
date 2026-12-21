@@ -12,8 +12,8 @@ signal closer_friends(person: MemberData, gem_present: int)
 signal boost_started(supplement: SupplementData)
 
 const DATA := "res://data/"
-## What you wear in a new game: skin tone, hair and outfit (see LookData.Kind).
-const FIRST_LOOK: Array[String] = ["caramel", "teal_cap", "rat_tee"]
+## What you wear in a new game: skin tone, hair, outfit and body build (see LookData.Kind).
+const FIRST_LOOK: Array[String] = ["caramel", "teal_cap", "rat_tee", "average"]
 
 var balance: Balance = preload("res://data/balance.tres")
 var levels: GymLevels = preload("res://data/gym_levels.tres")
@@ -170,6 +170,10 @@ func check_new_day() -> void:
 
 
 # ---------- What you look like ----------
+
+func find_look(id: String) -> LookData:
+	return looks.filter(func(item: LookData) -> bool: return item.id == id)[0]
+
 
 func has_look(item: LookData) -> bool:
 	if item.id in looks_bought:
