@@ -61,6 +61,7 @@ func _run() -> void:
 	await _test_boosts(state)
 	_test_levels(state, gym)
 	await _test_menus(main)
+	await _test_bianca(state, gym, main)
 	_test_saving(state, saver)
 
 	# Feedback box
@@ -208,6 +209,47 @@ func _test_menus(main: Node) -> void:
 	_check(paused and menus[1].visible, "the Supps menu opens")
 	menus[1].close()
 	_check(not paused, "closing the menus continues the game")
+
+
+func _test_bianca(state: Node, gym: Node2D, main: Node) -> void:
+	var game: Control = get_nodes_in_group("pausing_menus")[3]
+	gym.player.position = Vector2(225, 700)
+	gym.make_bianca_hog()
+	await _frames(3)
+	var bianca: Node2D = gym.members.filter(func(m: Node2D) -> bool: return m.data.id == "bianca")[0]
+	var machine: RefCounted = bianca.station
+	_check(bianca.quirk.wants_help() and gym._problem == bianca.quirk, "Bianca hogs the hip-thrust machine")
+	var fan: Node2D = gym.let_in(state.walk_in)
+	fan.station.leave(fan)
+	machine.join(fan)
+	_check(machine.queue == [fan], "people queue up behind her")
+
+	gym.player.position = bianca.position + Vector2(30, 0)
+	await _frames(3)
+	_check(paused and game.visible, "walking up to her starts Wrap It Up")
+	await _play_minigame(game, false)
+	_check(not paused and not bianca.quirk.wants_help() and machine.is_using(bianca), "three blurry shots: she stays, and you wait to retry")
+	gym.player.position = Vector2(225, 700)
+	bianca.quirk._retry_left = 0.0
+	await _frames(2)
+	gym.player.position = bianca.position + Vector2(30, 0)
+	await _frames(3)
+	var money: int = state.coins_on_floor
+	await _play_minigame(game, true)
+	_check(bianca.going_home and state.coins_on_floor > money, "three good shots: she tips and leaves")
+	_check(machine.is_using(fan) and gym._problem == null and not gym.can_start_problem(), "the queue moves on, then there's a calm break")
+	for member: Node2D in gym.members:
+		member.queue_free()
+	gym.members.clear()
+
+
+func _play_minigame(game: Control, well: bool) -> void:
+	game._delay = 0.0
+	for i in 3:
+		game.meter.marker = game.meter.zone_center if well else 1.0 - game.meter.zone_center
+		game.tap()
+	while game.visible:
+		await process_frame
 
 
 func _close_party_box() -> void:

@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const { el, tr } = require('./svg');
-const { P, INK, char, shade, barbell } = require('./characters');
+const { P, INK, char, shade, barbell, ringlight } = require('./characters');
 const { EQ, icon, st, T } = require('./kit');
 const { CAST } = require('./cast');
 const { charParts } = require('./rig');
@@ -65,7 +65,7 @@ const shaker = el('path', { d: 'M-11,-8 L11,-8 L8,17 Q8,19 5,19 L-5,19 Q-8,19 -8
 
 const ICONS = {
   up: icon.up(0, 0, 1, '#FFFFFF'), person: icon.person(0, 0, 11), heart: icon.heart(0, 0, 10), check: icon.check(0, 0, 11),
-  barbell: barbell(0, 0, 66, 1, P.hotpink), shaker,
+  barbell: barbell(0, 0, 66, 1, P.hotpink), shaker, ringlight: ringlight(0, 0, 0.8),
   pre_workout: tub(P.sky, icon.bolt(0, 4, 0.62)), creatine: tub(P.orange, icon.coin(0, 4, 7)),
   shoe: el('path', { d: 'M-15,-7 L-5,-9 Q0,-2 9,-1 Q16,0 15,8 L-15,8Z', fill: P.sky, ...st(2.8) }) + el('path', { d: 'M-15,8 L15,8', stroke: INK, stroke_width: 6, stroke_linecap: 'round' }) + el('path', { d: 'M-14,8 L14,8', stroke: '#fff', stroke_width: 2, stroke_linecap: 'round' }) + el('path', { d: 'M-4,-5 L-1,-8 M0,-2 L3,-5', stroke: '#fff', stroke_width: 2.2, stroke_linecap: 'round' }),
   arm: el('path', { d: 'M-14,10 L-10,-12 Q-3,-16 -1,-9 L-4,-1 Q6,-9 13,-1 Q17,9 8,12 L-10,14Z', fill: P.skinM, ...st(2.8) }),
@@ -98,8 +98,10 @@ const FIXED_BOX = { portrait: [-30, -30, 60, 60] }; // hidden (clipped) drawing 
     return [box[0], box[1]];
   }
 
-  fs.rmSync(path.join(OUT, 'equipment'), { recursive: true, force: true }); // start clean, so old pictures don't linger
   for (const [name, svg] of Object.entries(ICONS)) await save(svg, path.join(OUT, 'icons', name + '.png'), FIXED_BOX[name]);
+  // Remove pictures of equipment that is no longer in the list.
+  for (const file of fs.readdirSync(path.join(OUT, 'equipment')))
+    if (/\.png(\.import)?$/.test(file) && !EQUIPMENT[file.split('.')[0]]) fs.rmSync(path.join(OUT, 'equipment', file));
   // "origins" tells the game how far each picture sticks out past its 0,0 corner.
   const origins = {};
   for (const [name, svg] of Object.entries(EQUIPMENT)) origins[name] = await save(svg, path.join(OUT, 'equipment', name + '.png'));

@@ -3,6 +3,9 @@ extends Node2D
 ## The gym floor: puts the equipment in place, lets members in, tells them where
 ## to go next, and handles coins, dumbbells and happiness.
 
+signal help_offered(problem: Quirk)
+
+const HELP_DISTANCE := 48.0
 const WALK_AREA := Rect2(14, 160, 422, 560)
 const MEMBER_AREA := Rect2(20, 150, 410, 650)  # members also use the doorway below
 const PICKUP_DISTANCE := 26.0
@@ -25,6 +28,9 @@ var _pictures := {}  # equipment id -> its sprite
 var _origins := {}  # how far each picture sticks out past its corner
 var _new_regulars: Array[MemberData] = []
 var _next_visitor := 1.0
+var _extra_visitors := 0  # people coming because of a viral video
+var _problem: Quirk  # only one member problem at a time, so it never gets stressful
+var _calm_left := 0.0  # seconds until the next problem is allowed
 
 
 func _ready() -> void:
@@ -55,6 +61,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_handle_dumbbells()
 	_let_visitors_in(delta)
+	_check_problem(delta)
 	_update_happiness(delta)
 
 
@@ -72,9 +79,15 @@ func members_inside() -> int:
 func let_in(who: MemberData) -> Member:
 	var member := Member.create(who, _pick_look(who), _paths)
 	members.append(member)
+	_new_regulars.erase(who)  # never let the same regular in twice
 	member.finished.connect(_on_member_finished.bind(member))
 	member.gave_up.connect(_on_member_gave_up.bind(member))
 	member.went_home.connect(func() -> void: members.erase(member))
+	if who.quirk:
+		member.quirk = who.quirk.new()
+		member.quirk.member = member
+		member.quirk.gym = self
+		member.add_child(member.quirk)
 	_people.add_child(member)
 	_station_of_kind(EquipmentData.Kind.CHECK_IN).join(member)
 	return member
@@ -85,6 +98,9 @@ func _let_visitors_in(delta: float) -> void:
 	if _next_visitor > 0.0 or members_inside() >= GameState.capacity():
 		return
 	_next_visitor = GameState.seconds_between_visitors() * randf_range(0.7, 1.3)
+	if _extra_visitors > 0:
+		_extra_visitors -= 1
+		_next_visitor = 1.0
 	let_in(_pick_visitor())
 
 
@@ -108,7 +124,7 @@ func _pick_look(who: MemberData) -> String:
 func _on_member_finished(station: Station, member: Member) -> void:
 	var item := station.item
 	if item.pay:
-		_drop_coins(GameState.pay_for(item, member.data.pay_bonus), member.position)
+		drop_coins(GameState.pay_for(item, member.data.pay_bonus), member.position)
 	if item.kind == EquipmentData.Kind.WORKOUT:
 		member.workouts_left -= 1
 		if item.id == "rack" and randf() < GameState.value_of("rack"):
@@ -139,6 +155,8 @@ func _pick_workout(member: Member, just_used: EquipmentData) -> Station:
 		if station.queue.size() >= GameState.balance.longest_queue:
 			continue
 		var weight := 1.0 / (1.0 + station.queue.size()) if not station.has_free_spot() else 2.0
+		if _problem and _problem.station == station:
+			weight *= GameState.balance.hog_popularity
 		if station.item.id == member.data.favourite:
 			weight *= GameState.balance.favourite_weight
 		choices.append(station)
@@ -155,6 +173,8 @@ func _update_happiness(delta: float) -> void:
 	var balance := GameState.balance
 	var goal := balance.starting_happiness + GameState.value_of("cooler")
 	goal -= dumbbells.size() * balance.dumbbell_unhappiness + waiting_count() * balance.queue_unhappiness
+	if _problem:
+		goal -= _problem.station.queue.size() * balance.hog_queue_unhappiness
 	GameState.happiness = move_toward(GameState.happiness, clampf(goal, 0.0, 100.0), HAPPINESS_SPEED * delta)
 
 
@@ -167,6 +187,61 @@ func _station_of_kind(kind: EquipmentData.Kind) -> Station:
 
 func _regulars_arriving_at(level: int) -> Array[MemberData]:
 	return GameState.regulars.filter(func(person: MemberData) -> bool: return person.arrives_at_level == level)
+
+
+# ---------- Member problems (the "!" bubbles) ----------
+
+func can_start_problem() -> bool:
+	return _problem == null and _calm_left <= 0.0
+
+
+func start_problem(problem: Quirk) -> void:
+	_problem = problem
+
+
+func end_problem() -> void:
+	_problem = null
+	_calm_left = GameState.balance.seconds_between_problems
+
+
+## A happy member can bring friends: they arrive one after another.
+func invite_visitors(count: int) -> void:
+	_extra_visitors += count
+	_next_visitor = minf(_next_visitor, 2.0)
+
+
+func _check_problem(delta: float) -> void:
+	if _problem == null:
+		_calm_left -= delta
+	elif _problem.wants_help() and player.position.distance_to(_problem.member.position) < HELP_DISTANCE:
+		help_offered.emit(_problem)
+
+
+## TESTING CHEAT: puts Bianca on the hip-thrust machine straight away.
+func make_bianca_hog() -> void:
+	var machine: Station
+	for station in stations:
+		if station.item.id == "hipthrust":
+			machine = station
+	if machine == null:
+		PopText.show_at(self, player.position + Vector2(0, -100), "Needs gym level 6", Palette.YELLOW, 18, 1.0)
+		return
+	if _problem:
+		return
+	_calm_left = 0.0
+	var bianca: Member
+	for member in members.duplicate():
+		if member.data.id == "bianca" and not member.going_home:
+			bianca = member
+		elif member.station == machine:
+			member.go_home()
+	if bianca == null:
+		bianca = let_in(GameState.regulars.filter(func(person: MemberData) -> bool: return person.id == "bianca")[0])
+	if bianca.station:
+		bianca.station.leave(bianca)
+	bianca.quirk.always = true
+	bianca.position = machine.item.spots[0]
+	machine.join(bianca)
 
 
 # ---------- Coins and dumbbells ----------
@@ -182,7 +257,7 @@ func spawn_coin(value: int, from: Vector2) -> void:
 
 
 # Shares the money between a few coins, so there's always something to pick up.
-func _drop_coins(amount: int, where: Vector2) -> void:
+func drop_coins(amount: int, where: Vector2) -> void:
 	var count := mini(GameState.balance.coins_per_workout, amount)
 	for i in count:
 		spawn_coin(amount / count + (1 if i < amount % count else 0), where)
@@ -223,6 +298,7 @@ func debug_info() -> Dictionary:
 	return {
 		"Player position": "%d, %d" % [player.position.x, player.position.y],
 		"Dumbbells carried / on floor": "%d / %d" % [player.carried, dumbbells.size()],
+		"Member problem": _problem.member.data.display_name if _problem else "none",
 		"Members inside / waiting": "%d / %d" % [members_inside(), waiting_count()],
 	}
 

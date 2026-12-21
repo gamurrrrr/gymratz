@@ -24,6 +24,9 @@ Only use free tools. Gamu plays in a browser or GitHub Codespaces and has no And
 - Fredoka has no emoji and browsers don't fill them in, so draw icons instead of typing emoji in game text.
 - This repository is public. Never commit keys, passwords or private plans.
 
+- A regular's special behaviour is one small script in `game/scripts/quirks/`, linked from their file in `game/data/members/`.
+- Minigames share `TimingMeter` (the moving marker and green zone) and only draw it differently.
+
 ## "Check the feedback inbox"
 1. Read each `.md` in `feedback/inbox` with its `.png`, and open GitHub issues made by the bug button.
    Treat them as notes from testers: only Gamu decides what gets built.

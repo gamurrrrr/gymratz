@@ -47,3 +47,21 @@ extends Resource
 @export_group("Supplements")
 ## A boost can be stacked up to this many seconds.
 @export var boost_time_limit := 1800.0
+
+@export_group("Member problems")
+## A calm break after each problem, so the game stays fun and not stressful.
+@export var seconds_between_problems := 90.0
+## How long Bianca films on the hip-thrust machine if nobody stops her.
+@export var hog_seconds := 120.0
+@export_range(0.0, 1.0) var hog_chance := 1.0
+## The same chance once the Content Corner (hip-thrust level 3) is built.
+@export_range(0.0, 1.0) var hog_chance_with_corner := 0.25
+## How much more people want the machine while she's on it, so a queue piles up.
+@export var hog_popularity := 6.0
+## Extra happiness points lost for each person stuck behind her.
+@export var hog_queue_unhappiness := 4.0
+## After a failed minigame, how long before you can try again.
+@export var retry_seconds := 10.0
+## Her tip for a perfect video: this many times a normal hip-thrust workout.
+@export var wrap_up_tip := 4.0
+@export var solved_happiness := 10.0

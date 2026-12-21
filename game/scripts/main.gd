@@ -26,6 +26,10 @@ func _ready() -> void:
 	for menu: Control in [upgrades, supps, LevelUpBox.new()]:
 		layer.add_child(menu)
 		menu.visibility_changed.connect(_joystick.release)
+	var wrap_it_up := WrapItUp.new()
+	layer.add_child(wrap_it_up)
+	wrap_it_up.visibility_changed.connect(_joystick.release)
+	_gym.help_offered.connect(wrap_it_up.open)
 	_hud.upgrades_pressed.connect(upgrades.open)
 	_hud.supps_pressed.connect(supps.open)
 

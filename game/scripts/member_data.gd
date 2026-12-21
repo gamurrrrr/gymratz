@@ -17,3 +17,5 @@ extends Resource
 @export var patience_seconds := 25.0
 ## Multiplies what they pay. 1.25 means 25% more.
 @export var pay_bonus := 1.0
+## Their special behaviour: a script from scripts/quirks/. Empty means none.
+@export var quirk: GDScript

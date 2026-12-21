@@ -19,6 +19,8 @@ var paths: PathFinder
 var station: Station
 var workouts_left := 1
 var going_home := false
+var quirk: Quirk
+var patience_speed := 1.0  # 2 means they get fed up twice as fast
 
 var _doing := Doing.WALKING
 var _path := PackedVector2Array()
@@ -68,6 +70,19 @@ func go_home() -> void:
 	go_to(DOOR)
 
 
+## Keeps them on the equipment for this long, posing instead of working out.
+func hog(seconds: float) -> void:
+	_time_left = seconds
+	_rig.pose = CharacterRig.Pose.FLEX
+	_rig.hold("")
+
+
+## A good reason to keep waiting: they are fully patient again.
+func cheer_up() -> void:
+	_patience = 1.0
+	PopText.show_at(self, Vector2(0, -90), "Finally!", Palette.LIME, 14, 0.4)
+
+
 ## Called when new equipment appears, in case it landed in the way.
 func find_new_path() -> void:
 	if _doing == Doing.WALKING:
@@ -79,7 +94,7 @@ func _physics_process(delta: float) -> void:
 		Doing.WALKING:
 			_walk(delta)
 		Doing.WAITING:
-			_patience -= delta / data.patience_seconds
+			_patience -= delta * patience_speed / data.patience_seconds
 			_mood.show_patience(_patience)
 			if _patience <= 0.0:
 				gave_up.emit()
@@ -119,5 +134,7 @@ func _arrive() -> void:
 		_time_left = station.item.seconds[station.level() - 1]
 		_rig.pose = station.item.pose
 		_rig.hold(station.item.prop)
+		if quirk:
+			quirk.started_using(station)
 	else:
 		_doing = Doing.WAITING
