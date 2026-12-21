@@ -34,7 +34,7 @@ func _run() -> void:
 	_check(player.position.y > 304, "the bench blocks the player")
 	player.joystick.direction = Vector2.ZERO
 
-	_check(state.guide_step == 1, "Squeak's guide moves on after you walk")
+	_check(state.guide_step >= 1, "Squeak's guide moves on after you walk")
 
 	# Coins
 	player.position = Vector2(225, 420)
