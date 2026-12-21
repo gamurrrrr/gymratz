@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UpgradeData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/upgrade_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/shoe.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = "sneakers"
+display_name = "Sneakers"
+first_level = 0
+costs = PackedInt32Array(480, 4500)
+needs_gym_level = PackedInt32Array(2, 4)
+xp = PackedInt32Array(15, 15)
+perks = PackedStringArray("You walk 10% faster", "You walk 10% faster")
+values = PackedFloat32Array(1.0, 1.1, 1.2)
+icon = ExtResource("2")

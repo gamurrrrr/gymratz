@@ -18,11 +18,21 @@ static func create(coin_value: int, from: Vector2, to: Vector2, who: Player) -> 
 
 
 func _ready() -> void:
+	add_to_group("coins")
+	GameState.coins_on_floor += value
 	var icon := Sprite2D.new()
 	icon.name = "Icon"
 	icon.texture = preload("res://assets/icons/coin.png")
-	icon.scale = Vector2.ONE * CharacterRig.ART_SCALE * 0.75
+	# Creatine makes coins pop out bigger, so you can see it working.
+	var boosted := GameState.boost(SupplementData.Effect.COIN_PAY) > 1.0
+	icon.scale = Vector2.ONE * CharacterRig.ART_SCALE * (1.0 if boosted else 0.75)
 	add_child(icon)
+
+
+## Makes this coin worth more. Used when the floor is already full of coins.
+func add_value(extra: int) -> void:
+	value += extra
+	GameState.coins_on_floor += extra
 
 
 func _hop(to: Vector2) -> void:
@@ -43,6 +53,7 @@ func _physics_process(delta: float) -> void:
 		_speed += 900.0 * delta
 		position = position.move_toward(player.position, _speed * delta)
 		if distance < 12.0:
+			GameState.coins_on_floor -= value
 			GameState.add_coins(value)
 			PopText.show_at(get_parent(), player.position + Vector2(0, -80), "+$%d" % value, Palette.YELLOW)
 			queue_free()

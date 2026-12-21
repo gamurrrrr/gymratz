@@ -7,13 +7,19 @@ Only use free tools. Gamu plays in a browser or GitHub Codespaces and has no And
 - `bash tools/setup_godot.sh` installs the pinned Godot version (`tools/godot_version.txt`)
 - `bash tools/run_tests.sh` runs all tests. Run it before every push
 - `bash tools/play.sh` builds and serves the game on port 8000
+- Pacing check, after changing prices or pay: `godot --headless --fixed-fps 60 --path game --script res://tests/pacing_bot.gd -- 60 1`
+  (a robot plays 60 game minutes from gym level 1 in about a minute, and prints when each level arrives)
 - `node tools/art/build.js` redraws the PNGs from code (needs Playwright). Don't edit those PNGs by hand
 
 ## Rules
 - The game design document is the rule book. When the game and the document disagree, fix one of them.
 - Style A look: use `Palette` colours, `JuicyBox` for buttons and panels, and the Fredoka font.
-- Tunable numbers go in `game/data/balance.tres`, not in code. Each equipment item is one file in `game/data/equipment/`.
-- Everyone in the gym shares `CharacterRig`. To add a regular, add their id to `RIGS` in `tools/art/build.js`.
+- Tunable numbers go in `game/data/`, not in code: `balance.tres` (general), `gym_levels.tres` (levels),
+  and one file per item in `equipment/`, `gym_upgrades/`, `supplements/` and `members/`.
+- Upgrades available at a gym level must give enough XP to finish that level, or players get stuck. The tests check this.
+- Anything the player would hate to lose goes in `GameState.to_save` and `from_save`. Old saves must keep loading.
+- Everyone in the gym shares `CharacterRig`. To add a regular, add their id to `RIGS` in `tools/art/build.js`
+  and give them a file in `game/data/members/`.
 - Test-only tools live in `game/scripts/debug/` and must stay behind `OS.is_debug_build()`.
 - Fredoka has no emoji and browsers don't fill them in, so draw icons instead of typing emoji in game text.
 - This repository is public. Never commit keys, passwords or private plans.

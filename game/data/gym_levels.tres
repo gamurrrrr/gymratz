@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="GymLevels" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/gym_levels.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+names = PackedStringArray("Abandoned Garage", "Sketchy Garage", "Questionable Garage", "Strip-Mall Studio", "Decent Little Gym", "Local Hotspot", "Sweat Palace", "Neighbourhood Favourite", "Gains Temple", "The Rat Shack Deluxe")
+xp_to_next = PackedInt32Array(10, 35, 40, 70, 90, 55, 140, 130, 150)
+capacity = PackedInt32Array(6, 7, 8, 11, 14, 17, 19, 21, 24, 24)
+seconds_between_visitors = PackedFloat32Array(7.5, 7, 6.5, 5, 4.5, 3.5, 3.2, 3, 2.8, 2.6)
+gem_reward = PackedInt32Array(0, 5, 5, 10, 10, 15, 15, 20, 20, 50)
+scoop_reward = PackedInt32Array(0, 0, 3, 1, 1, 1, 1, 1, 1, 3)

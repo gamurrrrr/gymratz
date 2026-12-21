@@ -26,6 +26,7 @@ var _send := Button.new()
 var _message := Label.new()
 var _tag_buttons := ButtonGroup.new()
 var _details := {}
+var _was_paused := false  # a menu may already have paused the game
 
 
 func _ready() -> void:
@@ -54,8 +55,9 @@ func _input(event: InputEvent) -> void:
 
 
 func open() -> void:
-	if get_tree().paused:
+	if not _bug.visible:
 		return
+	_was_paused = get_tree().paused
 	get_tree().paused = true
 	opened.emit()
 	_details = _collect_details()
@@ -82,7 +84,7 @@ func _crop_to_game(screenshot: Image) -> Image:
 func close() -> void:
 	_window.hide()
 	_bug.show()
-	get_tree().paused = false
+	get_tree().paused = _was_paused
 
 
 func build_report() -> String:
@@ -122,12 +124,17 @@ func _selected_tag() -> String:
 
 func _collect_details() -> Dictionary:
 	var screen := get_viewport().get_visible_rect().size
+	var open_menus := get_tree().get_nodes_in_group(GameMenu.GROUP).filter(func(menu: Control) -> bool: return menu.visible)
 	var details := {
+		"Screen": open_menus.back().get_script().get_global_name() if open_menus else "Gym floor",
 		"Time": Time.get_datetime_string_from_system(true, true) + " UTC",
 		"Game version": _version(),
 		"Device": "%s, window %s, game view %d x %d" % [OS.get_name(), DisplayServer.window_get_size(), screen.x, screen.y],
 		"Frames per second": Engine.get_frames_per_second(),
-		"Gym level": GameState.gym_level,
+		"Gym level / XP": "%d / %d" % [GameState.gym_level, GameState.gym_xp],
+		"Happiness": "%d%%" % roundi(GameState.happiness),
+		"Upgrades": GameState.owned,
+		"Boosts (seconds left)": GameState.boosts,
 		"Coins / gems": "%d / %d" % [GameState.coins, GameState.gems],
 	}
 	for node in get_tree().get_nodes_in_group("debug_info"):
@@ -148,13 +155,18 @@ func _version() -> String:
 
 func _cheats() -> Dictionary:
 	return {
-		"+100 coins": func() -> void: GameState.add_coins(100),
+		"+1,000 coins": func() -> void: GameState.add_coins(1000),
 		"+10 gems": func() -> void: GameState.add_gems(10),
+		"Next gym level": func() -> void: GameState.add_xp(GameState.xp_needed() - GameState.gym_xp),
+		"+3 scoops": func() -> void:
+			for supplement in GameState.supplements:
+				GameState.scoops[supplement.id] = GameState.scoops_of(supplement) + 3
+			GameState.changed.emit(),
 		"Drop dumbbell": func() -> void: get_tree().call_group("debug_info", "spawn_dumbbell"),
 		"Speed x5 on/off": func() -> void: Engine.time_scale = 1.0 if Engine.time_scale > 1.0 else 5.0,
 		"Start over": func() -> void:
 			Engine.time_scale = 1.0
-			GameState.reset()
+			SaveGame.erase()
 			get_tree().reload_current_scene(),
 	}
 

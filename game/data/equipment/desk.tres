@@ -1,13 +1,29 @@
-[gd_resource type="Resource" script_class="EquipmentData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/equipment_data.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/equipment/desk.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/equipment/desk_1.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/equipment/desk_2.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/equipment/desk_3.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/equipment/desk_4.png" id="5"]
 
 [resource]
 script = ExtResource("1")
 id = "desk"
 display_name = "Reception Desk"
+level_names = PackedStringArray("Wobbly Desk", "Neat Desk", "Fast Desk", "Fancy Desk")
 unlock_level = 1
+solid = Rect2(262, 580, 188, 48)
+kind = 1
+costs = PackedInt32Array(420, 3600, 42000)
+needs_gym_level = PackedInt32Array(2, 4, 7)
+xp = PackedInt32Array(10, 20, 40)
+perks = PackedStringArray("", "Check-in is twice as fast", "Automatic greeter bell")
+pay = PackedInt32Array(5, 8, 12, 20)
+seconds = PackedFloat32Array(1.6, 1.6, 0.8, 0.3)
+spots = PackedVector2Array(300, 654)
+slots = PackedInt32Array(1, 1, 1, 1)
+queue_start = Vector2(268, 664)
+queue_step = Vector2(-27, 3)
+pose = 0
 area = Rect2(262, 568, 164, 56)
-texture = ExtResource("2")
-solid = Rect2(262, 580, 164, 48)
+textures = Array[Texture2D]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5")])

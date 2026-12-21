@@ -1,11 +1,28 @@
-[gd_resource type="Resource" script_class="EquipmentData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/equipment_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/equipment/cable_1.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/equipment/cable_2.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/equipment/cable_3.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/equipment/cable_4.png" id="5"]
 
 [resource]
 script = ExtResource("1")
 id = "cable"
 display_name = "Cable Machine"
+level_names = PackedStringArray("Creaky Cables", "Smooth Cables", "New Cables", "Pro Cables")
 unlock_level = 4
+solid = Rect2(0, 414, 120, 82)
+costs = PackedInt32Array(4400, 11500, 78000)
+needs_gym_level = PackedInt32Array(4, 5, 8)
+xp = PackedInt32Array(10, 20, 40)
+perks = PackedStringArray("", "", "")
+pay = PackedInt32Array(45, 65, 95, 145)
+seconds = PackedFloat32Array(7, 7, 7, 7)
+spots = PackedVector2Array(74, 516)
+slots = PackedInt32Array(1, 1, 1, 1)
+queue_start = Vector2(146, 496)
+queue_step = Vector2(0, 24)
+pose = 2
 area = Rect2(28, 402, 92, 82)
-is_flat = true
+textures = Array[Texture2D]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5")])

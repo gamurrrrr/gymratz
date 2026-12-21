@@ -1,13 +1,28 @@
-[gd_resource type="Resource" script_class="EquipmentData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/equipment_data.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/equipment/mirror.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/equipment/mirror_1.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/equipment/mirror_2.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/equipment/mirror_3.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/equipment/mirror_4.png" id="5"]
 
 [resource]
 script = ExtResource("1")
 id = "mirror"
 display_name = "Mirror"
+level_names = PackedStringArray("Cracked Mirror", "Wide Mirror", "Bright Mirror", "Selfie Mirror")
 unlock_level = 1
-area = Rect2(28, 110, 110, 30)
-texture = ExtResource("2")
 is_flat = true
+costs = PackedInt32Array(450, 3800, 43000)
+needs_gym_level = PackedInt32Array(2, 4, 7)
+xp = PackedInt32Array(10, 20, 40)
+perks = PackedStringArray("Room for 2 people", "", "The best lighting in town")
+pay = PackedInt32Array(8, 12, 18, 30)
+seconds = PackedFloat32Array(5, 5, 5, 5)
+spots = PackedVector2Array(56, 178, 112, 178)
+slots = PackedInt32Array(1, 2, 2, 2)
+queue_start = Vector2(34, 228)
+queue_step = Vector2(27, 0)
+pose = 3
+area = Rect2(28, 110, 110, 30)
+textures = Array[Texture2D]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5")])

@@ -20,6 +20,9 @@ To rebuild after a change, press Ctrl+C in the terminal and run `bash tools/play
 
 **Controls:** press and drag anywhere to walk, or use the arrow keys or W A S D.
 
+**Your progress saves by itself** every few seconds, inside your browser. The web link and a
+Codespace each keep their own save. To begin again, press the ladybug and then **Start over**.
+
 ## Send feedback from inside the game
 
 Press the **ladybug button** (or F1). The game pauses and takes a screenshot.
@@ -35,7 +38,7 @@ The ladybug and the cheats only exist in test builds. Real players will never se
 | Folder | What it's for |
 |---|---|
 | `game/` | The game itself (open this one in Godot) |
-| `game/data/` | Numbers and equipment. `balance.tres` holds speeds, prices and rewards |
+| `game/data/` | All the numbers: prices and pay (`equipment/`), gym levels, members, supplements, and general settings (`balance.tres`) |
 | `game/scripts/` | The code. Each file starts with a plain-English note |
 | `game/assets/` | Pictures and fonts |
 | `tools/` | Helpers that build, test and draw things |

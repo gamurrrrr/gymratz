@@ -1,11 +1,29 @@
-[gd_resource type="Resource" script_class="EquipmentData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="EquipmentData" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/equipment_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/equipment/hipthrust_1.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/equipment/hipthrust_2.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/equipment/hipthrust_3.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/equipment/hipthrust_4.png" id="5"]
 
 [resource]
 script = ExtResource("1")
 id = "hipthrust"
 display_name = "Hip-Thrust Machine"
+level_names = PackedStringArray("Hip-Thrust Machine", "Comfy Hip-Thrust", "New Hip-Thrust", "Pro Hip-Thrust")
 unlock_level = 6
-area = Rect2(34, 552, 96, 52)
 is_flat = true
+costs = PackedInt32Array(17000, 42000, 115000)
+needs_gym_level = PackedInt32Array(6, 7, 9)
+xp = PackedInt32Array(10, 20, 40)
+perks = PackedStringArray("", "", "Room for 2 people")
+pay = PackedInt32Array(85, 125, 180, 270)
+seconds = PackedFloat32Array(8, 8, 8, 8)
+spots = PackedVector2Array(60, 596, 106, 596)
+slots = PackedInt32Array(1, 1, 1, 2)
+queue_start = Vector2(150, 590)
+queue_step = Vector2(0, 25)
+pose = 4
+prop = "barbell"
+area = Rect2(34, 552, 96, 52)
+textures = Array[Texture2D]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5")])
