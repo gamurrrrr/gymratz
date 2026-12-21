@@ -74,4 +74,23 @@ Object.assign(CAST, {
   guest10: guest('skinT', ['capback', 'hairBlack', 'red'], ['tank', 'blue'], ['trackpants', 'black'], 'white', BUILD.plus, [], 'nervous'),
 });
 
-module.exports = { CAST };
+// What the player can wear. The ids match the files in game/data/looks/.
+const WARDROBE = {
+  skins: { porcelain: 'skinP', peach: 'skinL', honey: 'skinT', caramel: 'skinM', cocoa: 'skinD', espresso: 'skinB' },
+  hairs: {
+    teal_cap: ['capback', 'hairDark', 'teal'], messy: ['messy', 'hairBrown'], puff: ['puff', 'hairBlack', 'yellow'], long: ['long', 'hairDark'],
+    blond_top: ['flattop', 'blond'], red_cap: ['capfront', 'hairDark', 'red'], ginger_bun: ['bun', 'ginger'], pink_long: ['long', 'hotpink'],
+    mint_messy: ['messy', 'mint'], broccoli: ['broccoli', 'hairBrown'],
+  },
+  outfits: {
+    rat_tee: { top: { type: 'tee', color: 'yellow', logo: true }, bottom: { type: 'shorts', color: 'navy' }, shoes: 'white', acc: ['whistle'] },
+    blue_tee: { top: { type: 'tee', color: 'sky' }, bottom: { type: 'trackpants', color: 'black' }, shoes: 'red' },
+    crop_set: { top: { type: 'crop', color: 'hotpink' }, bottom: { type: 'bikeshorts', color: 'purple' }, shoes: 'white' },
+    big_black_tee: { top: { type: 'oversized', color: 'black' }, bottom: { type: 'shorts', color: 'grey' }, shoes: 'yellow' },
+    red_tank: { top: { type: 'tank', color: 'red' }, bottom: { type: 'shorts', color: 'grey' }, shoes: 'white' },
+    lilac_set: { top: { type: 'sportsbra', color: 'lilac' }, bottom: { type: 'leggings', color: 'lilac' }, shoes: 'pink' },
+    green_hoodie: { top: { type: 'hoodie', color: 'green' }, bottom: { type: 'shorts', color: 'grey' }, shoes: 'blue' },
+    nana_belt: { top: { type: 'cardigan', color: 'pink' }, bottom: { type: 'trackpants', color: 'teal' }, shoes: 'white', acc: ['belt'] },
+  },
+};
+module.exports = { CAST, WARDROBE };

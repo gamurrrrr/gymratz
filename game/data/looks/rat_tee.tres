@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="LookData" format=3]
+
+[ext_resource type="Script" path="res://scripts/look_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+kind = 2
+id = "rat_tee"
+display_name = "Rat Shack tee"
+order = 16

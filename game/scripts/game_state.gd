@@ -7,10 +7,13 @@ signal changed
 signal task_completed(reward: int)
 signal upgraded(item: UpgradeData)
 signal leveled_up(level: int)
+signal look_changed
 signal closer_friends(person: MemberData, gem_present: int)
 signal boost_started(supplement: SupplementData)
 
 const DATA := "res://data/"
+## What you wear in a new game: skin tone, hair and outfit (see LookData.Kind).
+const FIRST_LOOK: Array[String] = ["caramel", "teal_cap", "rat_tee"]
 
 var balance: Balance = preload("res://data/balance.tres")
 var levels: GymLevels = preload("res://data/gym_levels.tres")
@@ -19,6 +22,7 @@ var gym_upgrades: Array[UpgradeData] = []
 var regulars: Array[MemberData] = []
 var walk_in: MemberData
 var supplements: Array[SupplementData] = []
+var looks: Array[LookData] = []
 var daily_tasks: Array[DailyTaskData] = []
 var chores := {}  # chore id -> its ChoreData
 
@@ -36,6 +40,8 @@ var bench_tries_used := 0
 var today := ""  # the day the tries and tasks were counted for
 var task_counts := {}  # daily task id -> how far you are today
 var tasks_claimed: Array[String] = []  # including "chest"
+var look: Array[String] = FIRST_LOOK.duplicate()
+var looks_bought: Array[String] = []
 var login_day := 0  # how many login presents you have opened
 var login_claimed_on := ""
 var coins_on_floor := 0  # money you haven't picked up yet
@@ -48,6 +54,8 @@ func _init() -> void:
 	equipment.assign(_load_folder("equipment/"))
 	gym_upgrades.assign(_load_folder("gym_upgrades/"))
 	supplements.assign(_load_folder("supplements/"))
+	looks.assign(_load_folder("looks/"))
+	looks.sort_custom(func(a: LookData, b: LookData) -> bool: return a.order < b.order)
 	daily_tasks.assign(_load_folder("daily_tasks/"))
 	for chore: ChoreData in _load_folder("chores/"):
 		chores[chore.id] = chore
@@ -139,6 +147,37 @@ func check_new_day() -> void:
 		bench_tries_used = 0
 		task_counts = {}
 		tasks_claimed.clear()
+
+
+# ---------- What you look like ----------
+
+func has_look(item: LookData) -> bool:
+	if item.id in looks_bought:
+		return true
+	if item.coins or item.gems:
+		return false
+	if item.friend and helps_for(item.friend) < balance.hearts_need[-1]:
+		return false
+	return strength_level() >= item.strength_level
+
+
+func can_buy_look(item: LookData) -> bool:
+	return not has_look(item) and (item.coins or item.gems) and coins >= item.coins and gems >= item.gems
+
+
+func buy_look(item: LookData) -> void:
+	if can_buy_look(item):
+		looks_bought.append(item.id)
+		coins -= item.coins
+		gems -= item.gems
+		wear(item)
+
+
+func wear(item: LookData) -> void:
+	if has_look(item):
+		look[item.kind] = item.id
+		look_changed.emit()
+		changed.emit()
 
 
 # ---------- Daily tasks and login presents ----------
@@ -480,6 +519,8 @@ func to_save() -> Dictionary:
 		"today": today,
 		"task_counts": task_counts.duplicate(),
 		"tasks_claimed": tasks_claimed.duplicate(),
+		"look": look.duplicate(),
+		"looks_bought": looks_bought.duplicate(),
 		"login_day": login_day,
 		"login_claimed_on": login_claimed_on,
 		"owned": owned.duplicate(),
@@ -509,6 +550,9 @@ func from_save(data: Dictionary) -> void:
 	if data.get("tasks_claimed") is Array:
 		for id: Variant in data.tasks_claimed:
 			tasks_claimed.append(str(id))
+	for item in looks:
+		if data.get("looks_bought") is Array and item.id in data.looks_bought:
+			looks_bought.append(item.id)
 	login_day = maxi(0, int(_number(data, "login_day")))
 	login_claimed_on = data.login_claimed_on if data.get("login_claimed_on") is String else ""
 	var saved_friends := _section(data, "friendship")
@@ -520,6 +564,9 @@ func from_save(data: Dictionary) -> void:
 		if saved_levels.has(item.id):
 			owned[item.id] = clampi(int(_number(saved_levels, item.id)), item.first_level, item.max_level())
 	var saved_scoops := _section(data, "scoops")
+	for item in looks:  # after friendship and strength, which unlock some of them
+		if data.get("look") is Array and item.id in data.look and has_look(item):
+			look[item.kind] = item.id
 	var saved_boosts := _section(data, "boosts")
 	for supplement in supplements:
 		scoops[supplement.id] = maxi(0, int(_number(saved_scoops, supplement.id)))
@@ -549,6 +596,8 @@ func _clear() -> void:
 	today = ""
 	task_counts = {}
 	tasks_claimed = []
+	look = FIRST_LOOK.duplicate()
+	looks_bought = []
 	login_day = 0
 	login_claimed_on = ""
 	coins_on_floor = 0
